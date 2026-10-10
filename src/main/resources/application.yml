@@ -1,6 +1,6 @@
 spring:
   application:
-    name: vet-manager-api
+    name: base-api
 
   profiles:
     active: ${SPRING_PROFILES_ACTIVE}
@@ -24,8 +24,17 @@ spring:
     enabled: true
     baseline-on-migrate: true
 
-vet:
+  info:
+    app:
+      version: ${APP_VERSION}
+
+base:
   security:
     jwt:
       public-key: classpath:${JWT_PUBLIC_KEY_PATH}
       private-key: classpath:${JWT_PRIVATE_KEY_PATH}
+      access-token-ttl-minutes: ${JWT_ACCESS_TOKEN_TTL_MINUTES}
+      refresh-token-ttl-days: ${JWT_REFRESH_TOKEN_TTL_DAYS}
+    cache:
+      ttl-minutes: ${REDIS_CACHE_TTL_MINUTES}
+      key-prefix: ${REDIS_CACHE_PREFIX}

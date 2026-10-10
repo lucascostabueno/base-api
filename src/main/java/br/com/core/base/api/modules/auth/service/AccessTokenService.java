@@ -1,0 +1,33 @@
+package br.com.core.base.api.modules.auth.service;
+
+import br.com.core.base.api.modules.setting.user.domain.AuthUser;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
+import org.springframework.security.oauth2.server.authorization.settings.TokenSettings;
+import org.springframework.stereotype.Service;
+
+import java.time.Instant;
+
+import static br.com.core.base.api.modules.auth.constant.AuthConstants.*;
+
+@Service
+@RequiredArgsConstructor
+public class AccessTokenService {
+
+  private final JwtEncoder encoder;
+  private final TokenSettings tokenSettings;
+
+  public String generateAccessToken(AuthUser user) {
+    Instant now = Instant.now();
+    Instant expiresAt = now.plus(tokenSettings.getAccessTokenTimeToLive());
+
+    JwtClaimsSet claims = JwtClaimsSet.builder().issuer(JWT_ISSUER).issuedAt(now)
+        .expiresAt(expiresAt).subject(user.getId().toString()).claim(CLAIM_USERNAME, user.getUsername())
+        .claim(CLAIM_TENANT_ID, user.getTenantId())
+        .claim(CLAIM_PROFILE_ID, user.getProfile().getId().toString()).build();
+
+    return encoder.encode(JwtEncoderParameters.from(claims)).getTokenValue();
+  }
+}
