@@ -13,11 +13,6 @@ public final class SecurityConstants {
     public static final String SUFFIX_UPDATE = "_UPDATE";
     public static final String SUFFIX_DELETE = "_DELETE";
 
-    // JWT Claims
-    public static final String CLAIM_PROFILE_ID = "profile_id";
-    public static final String CLAIM_USER_ID = "user_id";
-    public static final String CLAIM_EMAIL = "email";
-
     // Headers / Auth
     public static final String HEADER_AUTHORIZATION = "Authorization";
     public static final String TOKEN_PREFIX_BEARER = "Bearer ";

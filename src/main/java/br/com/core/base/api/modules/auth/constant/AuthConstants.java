@@ -20,6 +20,8 @@ public final class AuthConstants {
     // Configurações de JWT / Claims
     public static final String JWT_ISSUER = "base-api";
     public static final String CLAIM_USERNAME = "username";
+    public static final String CLAIM_USER_ID = "user_id";
+    public static final String CLAIM_EMAIL = "email";
     public static final String CLAIM_TENANT_ID = "tenant_id";
     public static final String CLAIM_PROFILE_ID = "profile_id";
 }

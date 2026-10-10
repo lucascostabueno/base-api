@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.UUID;
 
-import static br.com.core.base.api.common.constant.SecurityConstants.*;
+import static br.com.core.base.api.modules.auth.constant.AuthConstants.CLAIM_PROFILE_ID;
 
 @Component
 @RequiredArgsConstructor
