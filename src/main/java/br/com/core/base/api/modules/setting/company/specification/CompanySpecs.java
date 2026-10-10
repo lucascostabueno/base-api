@@ -1,15 +1,20 @@
 package br.com.core.base.api.modules.setting.company.specification;
 
+import br.com.core.base.api.modules.setting.company.domain.Company;
 import br.com.core.base.api.modules.setting.company.domain.Company_;
 import br.com.core.base.api.modules.setting.company.dto.CompanySearchFilter;
-import br.com.core.base.api.modules.setting.company.domain.Company;
 import jakarta.persistence.criteria.Predicate;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import static br.com.core.base.api.common.specification.SpecUtils.*;
+
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class CompanySpecs {
   public static Specification<Company> byFilter(CompanySearchFilter filter) {
     return (root, query, cb) -> {
@@ -20,8 +25,7 @@ public class CompanySpecs {
       }
 
       if (StringUtils.hasText(filter.company())) {
-        predicates.add(cb.like(cb.lower(root.get(Company_.company)),
-            "%" + filter.company().toLowerCase() + "%"));
+        predicates.add(cb.like(cb.lower(root.get(Company_.company)), containsIgnoreCase(filter.company())));
       }
 
       if (StringUtils.hasText(filter.cnpj())) {

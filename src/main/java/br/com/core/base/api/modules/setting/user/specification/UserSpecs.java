@@ -4,12 +4,17 @@ import br.com.core.base.api.modules.setting.user.domain.User_;
 import br.com.core.base.api.modules.setting.user.dto.UserSearchFilter;
 import br.com.core.base.api.modules.setting.user.domain.User;
 import jakarta.persistence.criteria.Predicate;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import static br.com.core.base.api.common.specification.SpecUtils.*;
+
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class UserSpecs {
   public static Specification<User> byFilter(UserSearchFilter filter) {
     return (root, query, cb) -> {
@@ -20,8 +25,7 @@ public class UserSpecs {
       }
 
       if (StringUtils.hasText(filter.username())) {
-        predicates.add(cb.like(cb.lower(root.get(User_.username)),
-            "%" + filter.username().toLowerCase() + "%"));
+        predicates.add(cb.like(cb.lower(root.get(User_.username)), containsIgnoreCase(filter.username())));
       }
 
       return cb.and(predicates.toArray(new Predicate[0]));
