@@ -18,9 +18,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping(COMPANY_BASE_PATH)
 @Tag(name = COMPANY_TAG_NAME, description = COMPANY_TAG_DESCRIPTION)
 public class CompanyController extends
-        BaseController<Company, UUID, CompanyRequest, CompanySearchFilter, CompanyResponse, CompanyRepository> {
+    BaseController<Company, UUID, CompanyRequest, CompanySearchFilter, CompanyResponse, CompanyRepository> {
 
-    public CompanyController(CompanyService service) {
-        super(service, RESOURCE_COMPANY);
-    }
+  public CompanyController(CompanyService service) {
+    super(service, RESOURCE_COMPANY);
+  }
 }

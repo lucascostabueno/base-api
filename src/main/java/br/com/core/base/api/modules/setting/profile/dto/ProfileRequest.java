@@ -7,9 +7,6 @@ import java.util.UUID;
 
 import static br.com.core.base.api.common.constant.MessageConstants.*;
 
-public record ProfileRequest(
-    @NotBlank(message = MSG_REQUIRED_FIELD)
-    String name,
+public record ProfileRequest(@NotBlank(message=MSG_REQUIRED_FIELD)String name,
 
-    Set<UUID> permissionIds
-){}
+Set<UUID>permissionIds){}

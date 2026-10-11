@@ -7,16 +7,10 @@ import jakarta.validation.constraints.NotNull;
 
 import java.util.UUID;
 
-public record UserRequest(
-        @NotBlank(message = MSG_REQUIRED_FIELD)
-        String username,
+public record UserRequest(@NotBlank(message=MSG_REQUIRED_FIELD)String username,
 
-        @NotBlank(message = MSG_REQUIRED_FIELD)
-        String password,
+@NotBlank(message=MSG_REQUIRED_FIELD)String password,
 
-        @NotNull(message = MSG_REQUIRED_FIELD)
-        UUID profile,
+@NotNull(message=MSG_REQUIRED_FIELD)UUID profile,
 
-        @NotNull(message = MSG_REQUIRED_FIELD)
-        UUID employeeId
-) {}
+@NotNull(message=MSG_REQUIRED_FIELD)UUID employeeId){}

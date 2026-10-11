@@ -29,11 +29,13 @@ public class CompanyAddressSpecs {
       }
 
       if (StringUtils.hasText(filter.city())) {
-        predicates.add(cb.like(cb.lower(root.get(CompanyAddress_.city)), containsIgnoreCase(filter.city())));
+        predicates.add(
+            cb.like(cb.lower(root.get(CompanyAddress_.city)), containsIgnoreCase(filter.city())));
       }
 
       if (StringUtils.hasText(filter.state())) {
-        predicates.add(cb.equal(cb.lower(root.get(CompanyAddress_.state)), filter.state().toLowerCase()));
+        predicates
+            .add(cb.equal(cb.lower(root.get(CompanyAddress_.state)), filter.state().toLowerCase()));
       }
 
       return cb.and(predicates.toArray(new Predicate[0]));

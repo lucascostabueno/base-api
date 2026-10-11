@@ -25,19 +25,20 @@ import static br.com.core.base.api.common.constant.MessageConstants.*;
 @EnableCaching
 public class CacheConfig implements CachingConfigurer {
 
-    private static final String REDIS_KEY_SEPARATOR = "::";
+  private static final String REDIS_KEY_SEPARATOR = "::";
 
-    @Value("${base.cache.ttl-minutes}")
-    private long defaultTtlMinutes;
+  @Value("${base.cache.ttl-minutes:30}")
+  private long defaultTtlMinutes;
 
-    @Value("${base.cache.key-prefix}")
-    private String keyPrefix;
+  @Value("${base.cache.key-prefix:base-api}")
+  private String keyPrefix;
 
   @Bean
   public RedisCacheManager cacheManager(RedisConnectionFactory connectionFactory) {
     RedisCacheConfiguration defaultConfig = RedisCacheConfiguration.defaultCacheConfig()
         .entryTtl(Duration.ofMinutes(defaultTtlMinutes)).disableCachingNullValues()
-        .computePrefixWith(cacheName -> keyPrefix + REDIS_KEY_SEPARATOR + cacheName + REDIS_KEY_SEPARATOR)
+        .computePrefixWith(
+            cacheName -> keyPrefix + REDIS_KEY_SEPARATOR + cacheName + REDIS_KEY_SEPARATOR)
         .serializeKeysWith(SerializationPair.fromSerializer(new StringRedisSerializer()))
         .serializeValuesWith(SerializationPair.fromSerializer(RedisSerializer.json()));
 

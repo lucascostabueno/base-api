@@ -27,8 +27,7 @@ public abstract class BaseReadService<T, ID extends Serializable, RequestDTO, Fi
   }
 
   public T findEntityById(ID id) {
-    return repository.findById(id)
-        .orElseThrow(() -> new RuntimeException(MSG_RESOURCE_NOT_FOUND));
+    return repository.findById(id).orElseThrow(() -> new RuntimeException(MSG_RESOURCE_NOT_FOUND));
   }
 
   protected List<T> searchEntities(FilterDTO filter) {

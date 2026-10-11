@@ -18,9 +18,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping(USER_BASE_PATH)
 @Tag(name = SWAGGER_TAG_NAME, description = SWAGGER_TAG_DESCRIPTION)
 public class UserController extends
-        BaseController<User, UUID, UserRequest, UserSearchFilter, UserResponse, UserRepository> {
+    BaseController<User, UUID, UserRequest, UserSearchFilter, UserResponse, UserRepository> {
 
-    public UserController(UserService service) {
-        super(service, RESOURCE_NAME);
-    }
+  public UserController(UserService service) {
+    super(service, RESOURCE_NAME);
+  }
 }

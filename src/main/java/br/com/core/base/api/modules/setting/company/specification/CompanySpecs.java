@@ -25,7 +25,8 @@ public class CompanySpecs {
       }
 
       if (StringUtils.hasText(filter.company())) {
-        predicates.add(cb.like(cb.lower(root.get(Company_.company)), containsIgnoreCase(filter.company())));
+        predicates.add(
+            cb.like(cb.lower(root.get(Company_.company)), containsIgnoreCase(filter.company())));
       }
 
       if (StringUtils.hasText(filter.cnpj())) {

@@ -25,8 +25,8 @@ public class ProfileSpecs {
       }
 
       if (StringUtils.hasText(filter.name())) {
-        predicates.add(
-            cb.like(cb.lower(root.get(Profile_.name)), containsIgnoreCase(filter.name())));
+        predicates
+            .add(cb.like(cb.lower(root.get(Profile_.name)), containsIgnoreCase(filter.name())));
       }
 
       return cb.and(predicates.toArray(new Predicate[0]));

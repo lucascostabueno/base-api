@@ -1,24 +1,36 @@
+server:
+  port: ${SERVER_PORT}
+
 spring:
   application:
     name: base-api
 
-  profiles:
-    active: ${SPRING_PROFILES_ACTIVE}
+  datasource:
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: ${DB_POOL_NAME}
+      maximum-pool-size: ${DB_MAX_POOL_SIZE}
+      minimum-idle: ${DB_MIN_IDLE}
+
+  jpa:
+    show-sql: ${JPA_SHOW_SQL}
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO}
+    properties:
+      hibernate:
+        format_sql: ${JPA_FORMAT_SQL}
 
   data:
     redis:
       host: ${REDIS_HOST}
       port: ${REDIS_PORT}
-      timeout: 2000ms
+      timeout: ${REDIS_TIMEOUT}
       lettuce:
-        shutdown-timeout: 2000ms
-        command-timeout: 2000ms
-
-  jpa:
-    show-sql: false
-    properties:
-      hibernate:
-        format_sql: false
+        shutdown-timeout: ${REDIS_SHUTDOWN_TIMEOUT}
+        command-timeout: ${REDIS_COMMAND_TIMEOUT}
 
   flyway:
     enabled: true
@@ -27,6 +39,12 @@ spring:
   info:
     app:
       version: ${APP_VERSION}
+
+logging:
+  level:
+    org.hibernate.SQL: ${LOG_HIBERNATE_SQL}
+    org.hibernate.type.descriptor.sql.BasicBinder: ${LOG_HIBERNATE_BINDER}
+    root: ${LOG_ROOT}
 
 base:
   security:

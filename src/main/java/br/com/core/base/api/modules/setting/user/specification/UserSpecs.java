@@ -25,7 +25,8 @@ public class UserSpecs {
       }
 
       if (StringUtils.hasText(filter.username())) {
-        predicates.add(cb.like(cb.lower(root.get(User_.username)), containsIgnoreCase(filter.username())));
+        predicates.add(
+            cb.like(cb.lower(root.get(User_.username)), containsIgnoreCase(filter.username())));
       }
 
       return cb.and(predicates.toArray(new Predicate[0]));

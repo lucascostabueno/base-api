@@ -56,11 +56,13 @@ public class UserService
   }
 
   private void assignProfileAndEmployee(User entity, UUID profileId, UUID employeeId) {
-    if (!profileRepository.existsById(profileId)) throw new RuntimeException(MSG_PROFILE_NOT_FOUND);
+    if (!profileRepository.existsById(profileId))
+      throw new RuntimeException(MSG_PROFILE_NOT_FOUND);
     Profile profile = profileRepository.getReferenceById(profileId);
     entity.setProfile(profile);
 
-    if (!employeeRepository.existsById(employeeId)) throw new RuntimeException(MSG_EMPLOYEE_NOT_FOUND);
+    if (!employeeRepository.existsById(employeeId))
+      throw new RuntimeException(MSG_EMPLOYEE_NOT_FOUND);
     Employee employee = employeeRepository.getReferenceById(employeeId);
     entity.setEmployee(employee);
   }

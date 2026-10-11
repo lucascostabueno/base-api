@@ -25,13 +25,13 @@ public class EmployeeSpecs {
       }
 
       if (StringUtils.hasText(filter.name())) {
-        predicates.add(
-            cb.like(cb.lower(root.get(Employee_.name)), containsIgnoreCase(filter.name())));
+        predicates
+            .add(cb.like(cb.lower(root.get(Employee_.name)), containsIgnoreCase(filter.name())));
       }
 
       if (StringUtils.hasText(filter.email())) {
-        predicates.add(
-            cb.like(cb.lower(root.get(Employee_.email)), containsIgnoreCase(filter.email())));
+        predicates
+            .add(cb.like(cb.lower(root.get(Employee_.email)), containsIgnoreCase(filter.email())));
       }
 
       return cb.and(predicates.toArray(new Predicate[0]));

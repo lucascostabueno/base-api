@@ -78,7 +78,8 @@ public class ProfileService extends
 
   private void assignPermissions(Profile entity, Set<UUID> permissionIds) {
     if (permissionIds == null || permissionIds.isEmpty()) {
-      if (entity.getPermissions() != null) entity.getPermissions().clear();
+      if (entity.getPermissions() != null)
+        entity.getPermissions().clear();
       return;
     }
     List<Permission> permissions = permissionService.findAllByIds(permissionIds);

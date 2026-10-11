@@ -23,10 +23,9 @@ public class SecurityConfig {
   public SecurityFilterChain securityFilterChain(HttpSecurity http,
       CustomJwtAuthenticationConverter converter, TenantInterceptorFilter tenantFilter)
       throws Exception {
-    http.authorizeHttpRequests(authorize -> authorize
-                    .requestMatchers(PUBLIC_AUTH_ENDPOINTS).permitAll()
-                    .requestMatchers(PUBLIC_SWAGGER_ENDPOINTS).permitAll()
-                    .anyRequest().authenticated())
+    http.authorizeHttpRequests(
+        authorize -> authorize.requestMatchers(PUBLIC_AUTH_ENDPOINTS).permitAll()
+            .requestMatchers(PUBLIC_SWAGGER_ENDPOINTS).permitAll().anyRequest().authenticated())
         .csrf(AbstractHttpConfigurer::disable)
         .oauth2ResourceServer(
             oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(converter)))

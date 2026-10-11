@@ -72,7 +72,8 @@ public class CompanyService extends
   @Override
   @Transactional
   public void delete(UUID id) {
-    if (!repository.existsById(id)) throw new RuntimeException(MSG_RESOURCE_NOT_FOUND);
+    if (!repository.existsById(id))
+      throw new RuntimeException(MSG_RESOURCE_NOT_FOUND);
 
     addressRepository.findByCompanyId(id).ifPresent(addressRepository::delete);
     repository.deleteById(id);

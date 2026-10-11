@@ -24,8 +24,8 @@ public class AccessTokenService {
     Instant expiresAt = now.plus(tokenSettings.getAccessTokenTimeToLive());
 
     JwtClaimsSet claims = JwtClaimsSet.builder().issuer(JWT_ISSUER).issuedAt(now)
-        .expiresAt(expiresAt).subject(user.getId().toString()).claim(CLAIM_USERNAME, user.getUsername())
-        .claim(CLAIM_TENANT_ID, user.getTenantId())
+        .expiresAt(expiresAt).subject(user.getId().toString())
+        .claim(CLAIM_USERNAME, user.getUsername()).claim(CLAIM_TENANT_ID, user.getTenantId())
         .claim(CLAIM_PROFILE_ID, user.getProfile().getId().toString()).build();
 
     return encoder.encode(JwtEncoderParameters.from(claims)).getTokenValue();

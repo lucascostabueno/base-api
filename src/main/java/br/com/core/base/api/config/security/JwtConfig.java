@@ -31,17 +31,17 @@ import static br.com.core.base.api.common.constant.SecurityConstants.ENCODING_ID
 @Configuration
 public class JwtConfig {
 
-    @Value("${base.security.jwt.public-key}")
-    private RSAPublicKey publicKey;
+  @Value("${base.security.jwt.public-key}")
+  private RSAPublicKey publicKey;
 
-    @Value("${base.security.jwt.private-key}")
-    private RSAPrivateKey privateKey;
+  @Value("${base.security.jwt.private-key}")
+  private RSAPrivateKey privateKey;
 
-    @Value("${base.security.jwt.access-token-ttl-minutes}")
-    private long accessTokenTtlMinutes;
+  @Value("${base.security.jwt.access-token-ttl-minutes}")
+  private long accessTokenTtlMinutes;
 
-    @Value("${base.security.jwt.refresh-token-ttl-days}")
-    private long refreshTokenTtlDays;
+  @Value("${base.security.jwt.refresh-token-ttl-days}")
+  private long refreshTokenTtlDays;
 
   @Bean
   public JwtDecoder jwtDecoder() {
@@ -59,8 +59,8 @@ public class JwtConfig {
   @Bean
   public TokenSettings tokenSettings() {
     return TokenSettings.builder().accessTokenFormat(OAuth2TokenFormat.SELF_CONTAINED)
-        .accessTokenTimeToLive(Duration.ofMinutes(accessTokenTtlMinutes)).refreshTokenTimeToLive(Duration.ofDays(refreshTokenTtlDays))
-        .build();
+        .accessTokenTimeToLive(Duration.ofMinutes(accessTokenTtlMinutes))
+        .refreshTokenTimeToLive(Duration.ofDays(refreshTokenTtlDays)).build();
   }
 
   @Bean

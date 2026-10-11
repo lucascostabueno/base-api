@@ -15,22 +15,21 @@ import static br.com.core.base.api.common.constant.SecurityConstants.*;
 @Configuration
 public class OpenApiConfig {
 
-    @Value("${spring.application.name}")
-    private String apiTitle;
+  @Value("${spring.application.name}")
+  private String apiTitle;
 
-    @Value("${info.app.version}")
-    private String apiVersion;
+  @Value("${info.app.version:1.0.0}")
+  private String apiVersion;
 
-    @Bean
-    public OpenAPI customOpenAPI() {
-        return new OpenAPI()
-                .info(new Info().title(apiTitle).version(apiVersion)
-                        .description(OPENAPI_DESCRIPTION))
-                .addSecurityItem(new SecurityRequirement().addList(SECURITY_SCHEME_NAME))
-                .components(new Components().addSecuritySchemes(SECURITY_SCHEME_NAME,
-                        new SecurityScheme().name(SECURITY_SCHEME_NAME).type(SecurityScheme.Type.HTTP)
-                                .scheme(SCHEME_BEARER).bearerFormat(BEARER_FORMAT)
-                                .description(OPENAPI_SECURITY_DESCRIPTION)));
-    }
+  @Bean
+  public OpenAPI customOpenAPI() {
+    return new OpenAPI()
+        .info(new Info().title(apiTitle).version(apiVersion).description(OPENAPI_DESCRIPTION))
+        .addSecurityItem(new SecurityRequirement().addList(SECURITY_SCHEME_NAME))
+        .components(new Components().addSecuritySchemes(SECURITY_SCHEME_NAME,
+            new SecurityScheme().name(SECURITY_SCHEME_NAME).type(SecurityScheme.Type.HTTP)
+                .scheme(SCHEME_BEARER).bearerFormat(BEARER_FORMAT)
+                .description(OPENAPI_SECURITY_DESCRIPTION)));
+  }
 
 }

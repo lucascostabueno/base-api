@@ -22,7 +22,7 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(BadCredentialsException.class)
   public ResponseEntity<ProblemDetailResponse> handleBadCredentialsException(
       BadCredentialsException ex) {
-      log.warn("Falha na autenticação: {}", ex.getMessage());
+    log.warn("Falha na autenticação: {}", ex.getMessage());
 
     ProblemDetailResponse problem = ProblemDetailResponse.builder().timestamp(OffsetDateTime.now())
         .status(HttpStatus.UNAUTHORIZED.value()).title(HttpStatus.UNAUTHORIZED.getReasonPhrase())
@@ -33,7 +33,7 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(BusinessException.class)
   public ResponseEntity<ProblemDetailResponse> handleBusinessException(BusinessException ex) {
-      log.warn("Violação de regra de negócio: {}", ex.getMessage());
+    log.warn("Violação de regra de negócio: {}", ex.getMessage());
 
     ProblemDetailResponse problem = ProblemDetailResponse.builder().timestamp(OffsetDateTime.now())
         .status(ex.getStatus().value()).title(ex.getStatus().getReasonPhrase())
@@ -52,20 +52,19 @@ public class GlobalExceptionHandler {
 
     ProblemDetailResponse problem = ProblemDetailResponse.builder().timestamp(OffsetDateTime.now())
         .status(HttpStatus.BAD_REQUEST.value()).title(HttpStatus.BAD_REQUEST.getReasonPhrase())
-        .detail(MSG_VALIDATION_ERROR)
-        .errors(fieldErrors).build();
+        .detail(MSG_VALIDATION_ERROR).errors(fieldErrors).build();
 
     return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(problem);
   }
 
   @ExceptionHandler(Exception.class)
   public ResponseEntity<ProblemDetailResponse> handleUncaughtException(Exception ex) {
-      log.error("Erro interno do servidor não tratado", ex);
+    log.error("Erro interno do servidor não tratado", ex);
 
     ProblemDetailResponse problem = ProblemDetailResponse.builder().timestamp(OffsetDateTime.now())
         .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
-        .title(HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase())
-        .detail(MSG_UNEXPECTED_ERROR).build();
+        .title(HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase()).detail(MSG_UNEXPECTED_ERROR)
+        .build();
 
     return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(problem);
   }
