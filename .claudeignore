@@ -1,0 +1,26 @@
+# Build & Compilação
+target/
+build/
+.gradle/
+*.class
+
+# IDEs & Ferramentas de Editor
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+
+# Logs e Dados Temporários
+logs/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Controle de Versão
+.git/
+.gitignore
+
+# Chaves Privadas Reais (Manter fora do contexto por segurança)
+keys/*.key
