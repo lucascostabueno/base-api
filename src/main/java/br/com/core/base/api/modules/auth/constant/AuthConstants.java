@@ -23,5 +23,8 @@ public final class AuthConstants {
   public static final String CLAIM_USER_ID = "user_id";
   public static final String CLAIM_EMAIL = "email";
   public static final String CLAIM_TENANT_ID = "tenant_id";
+  public static final String CLAIM_PARENT_TENANT_ID = "parent_tenant_id";
+  public static final String CLAIM_USER_TYPE = "user_type";
+  public static final String CLAIM_ACCESS_LEVEL = "access_level";
   public static final String CLAIM_PROFILE_ID = "profile_id";
 }

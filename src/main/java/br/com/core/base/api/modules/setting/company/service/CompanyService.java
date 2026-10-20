@@ -1,5 +1,9 @@
 package br.com.core.base.api.modules.setting.company.service;
 
+import br.com.core.base.api.common.exception.BadRequestException;
+import br.com.core.base.api.common.exception.TenantAccessDeniedException;
+import br.com.core.base.api.common.multitenancy.TenantContext;
+import br.com.core.base.api.common.multitenancy.TenantScope;
 import br.com.core.base.api.common.service.BaseService;
 import br.com.core.base.api.modules.setting.company.domain.Company;
 import br.com.core.base.api.modules.setting.company.domain.CompanyAddress;
@@ -14,9 +18,11 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
 import java.util.UUID;
 
 import static br.com.core.base.api.common.constant.MessageConstants.*;
+import static java.util.function.Predicate.not;
 
 @Service
 public class CompanyService extends
@@ -24,12 +30,14 @@ public class CompanyService extends
 
   private final CompanyAddressRepository addressRepository;
   private final CompanyMapper companyMapper;
+  private final CompanyHierarchyService hierarchyService;
 
   public CompanyService(CompanyRepository repository, CompanyMapper mapper,
-      CompanyAddressRepository addressRepository) {
+      CompanyAddressRepository addressRepository, CompanyHierarchyService hierarchyService) {
     super(repository, mapper);
     this.addressRepository = addressRepository;
     this.companyMapper = mapper;
+    this.hierarchyService = hierarchyService;
   }
 
   @Override
@@ -41,7 +49,9 @@ public class CompanyService extends
   @Transactional
   public CompanyResponse create(CompanyRequest request) {
     Company company = mapper.toEntity(request);
+    company.setParentId(resolveParentId(Optional.ofNullable(request.parentId())).orElse(null));
     Company savedCompany = repository.save(company);
+    evictBranchesOfParent(savedCompany);
 
     CompanyAddress address = companyMapper.toAddressEntity(request.address());
     address.setCompany(savedCompany);
@@ -54,6 +64,7 @@ public class CompanyService extends
   @Transactional
   public CompanyResponse update(UUID id, CompanyRequest request) {
     Company company = findEntityById(id);
+    requireUnchangedParent(company, Optional.ofNullable(request.parentId()));
 
     mapper.updateEntity(request, company);
     Company updatedCompany = repository.save(company);
@@ -72,10 +83,44 @@ public class CompanyService extends
   @Override
   @Transactional
   public void delete(UUID id) {
-    if (!repository.existsById(id))
-      throw new RuntimeException(MSG_RESOURCE_NOT_FOUND);
+    Company company = findEntityById(id);
+
+    if (TenantContext.require().tenantId().equals(id))
+      throw new TenantAccessDeniedException(MSG_COMPANY_SELF_DELETE_FORBIDDEN);
 
     addressRepository.findByCompanyId(id).ifPresent(addressRepository::delete);
-    repository.deleteById(id);
+    repository.delete(company);
+    evictBranchesOfParent(company);
+  }
+
+  private void evictBranchesOfParent(Company company) {
+    Optional.ofNullable(company.getParentId()).ifPresent(hierarchyService::evictBranchIds);
+  }
+
+  private Optional<UUID> resolveParentId(Optional<UUID> requestedParentId) {
+    return switch (TenantContext.require()) {
+      case TenantScope.Global _ -> requestedParentId.map(this::requireTopLevelCompany);
+      case TenantScope.Matrix matrix -> Optional
+          .of(requireOwnTenant(requestedParentId, matrix.tenantId()));
+      case TenantScope.Branch _ -> throw new TenantAccessDeniedException(
+          MSG_COMPANY_BRANCH_CREATION_FORBIDDEN);
+    };
+  }
+
+  private UUID requireTopLevelCompany(UUID parentId) {
+    return repository.findById(parentId).filter(not(Company::isBranch)).map(Company::getId)
+        .orElseThrow(() -> new BadRequestException(MSG_COMPANY_INVALID_PARENT));
+  }
+
+  private static void requireUnchangedParent(Company company, Optional<UUID> requestedParentId) {
+    if (requestedParentId.filter(not(parentId -> parentId.equals(company.getParentId())))
+        .isPresent())
+      throw new BadRequestException(MSG_COMPANY_PARENT_IMMUTABLE);
+  }
+
+  private static UUID requireOwnTenant(Optional<UUID> requestedParentId, UUID tenantId) {
+    if (requestedParentId.filter(not(tenantId::equals)).isPresent())
+      throw new TenantAccessDeniedException(MSG_TENANT_ACTING_FORBIDDEN);
+    return tenantId;
   }
 }

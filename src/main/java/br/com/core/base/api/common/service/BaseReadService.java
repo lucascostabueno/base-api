@@ -1,5 +1,6 @@
 package br.com.core.base.api.common.service;
 
+import br.com.core.base.api.common.exception.ResourceNotFoundException;
 import br.com.core.base.api.common.mapper.BaseMapper;
 import br.com.core.base.api.common.repository.BaseRepository;
 import org.springframework.data.domain.Page;
@@ -27,7 +28,8 @@ public abstract class BaseReadService<T, ID extends Serializable, RequestDTO, Fi
   }
 
   public T findEntityById(ID id) {
-    return repository.findById(id).orElseThrow(() -> new RuntimeException(MSG_RESOURCE_NOT_FOUND));
+    return repository.findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException(MSG_RESOURCE_NOT_FOUND));
   }
 
   protected List<T> searchEntities(FilterDTO filter) {

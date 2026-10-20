@@ -9,11 +9,11 @@ import java.util.UUID;
 @Repository
 public interface EmployeeRepository extends BaseRepository<Employee, UUID> {
 
-  boolean existsByCpf(String cpf);
+  boolean existsByTenantIdAndCpf(UUID tenantId, String cpf);
 
-  boolean existsByEmail(String email);
+  boolean existsByTenantIdAndEmail(UUID tenantId, String email);
 
-  boolean existsByCpfAndIdNot(String cpf, UUID id);
+  boolean existsByTenantIdAndCpfAndIdNot(UUID tenantId, String cpf, UUID id);
 
-  boolean existsByEmailAndIdNot(String email, UUID id);
+  boolean existsByTenantIdAndEmailAndIdNot(UUID tenantId, String email, UUID id);
 }

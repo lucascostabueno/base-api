@@ -57,4 +57,34 @@ public final class MessageConstants {
   public static final String MSG_ADDRESS_REQUIRED = "Os dados de endereço são obrigatórios.";
   public static final String MSG_PROFILE_NOT_FOUND = "Perfil de acesso não encontrado.";
   public static final String MSG_EMPLOYEE_NOT_FOUND = "Funcionário não encontrado.";
+
+  // Multi-Tenancy / Hierarquia Organizacional
+  public static final String MSG_TENANT_ID_REQUIRED = "O identificador da empresa é obrigatório.";
+  public static final String MSG_TENANT_CONTEXT_REQUIRED =
+      "Contexto de empresa não identificado para a operação solicitada.";
+  public static final String MSG_TENANT_SCOPE_INCONSISTENT =
+      "O tipo de usuário é incompatível com a posição da empresa na hierarquia organizacional.";
+  public static final String MSG_TENANT_CLAIMS_INVALID =
+      "Token de acesso sem informações válidas de empresa. Faça login novamente.";
+  public static final String MSG_TENANT_ACTING_FORBIDDEN =
+      "Você não tem permissão para operar no contexto da empresa informada.";
+  public static final String MSG_TENANT_HEADER_INVALID =
+      "O identificador de empresa informado no cabeçalho X-Tenant-ID é inválido.";
+  public static final String MSG_TENANT_ACTING_NOT_FOUND =
+      "A empresa informada no cabeçalho X-Tenant-ID não foi encontrada no seu escopo de acesso.";
+  public static final String MSG_USER_TYPE_NOT_ALLOWED =
+      "Você não tem permissão para atribuir este tipo de usuário nesta empresa.";
+  public static final String MSG_GLOBAL_USER_PROTECTED =
+      "Somente operadores globais podem alterar ou excluir outros operadores globais.";
+  public static final String MSG_COMPANY_BRANCH_CREATION_FORBIDDEN =
+      "Filiais não podem cadastrar outras empresas.";
+  public static final String MSG_COMPANY_INVALID_PARENT =
+      "A matriz informada é inválida. Uma filial não pode possuir filiais.";
+  public static final String MSG_COMPANY_PARENT_IMMUTABLE =
+      "Não é permitido alterar a matriz de uma empresa já cadastrada.";
+  public static final String MSG_COMPANY_SELF_DELETE_FORBIDDEN =
+      "Não é permitido excluir a empresa do próprio contexto de acesso.";
+
+  // Segurança (Logs)
+  public static final String LOG_ACCESS_DENIED = "Acesso negado: {}";
 }

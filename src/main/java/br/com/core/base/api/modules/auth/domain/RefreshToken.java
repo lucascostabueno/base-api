@@ -1,6 +1,5 @@
 package br.com.core.base.api.modules.auth.domain;
 
-import br.com.core.base.api.common.domain.BaseTenantEntity;
 import br.com.core.base.api.modules.setting.user.domain.AuthUser;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -15,7 +14,7 @@ import java.util.UUID;
 @Setter
 @NoArgsConstructor
 @Table(name = "refresh_tokens")
-public class RefreshToken extends BaseTenantEntity {
+public class RefreshToken {
 
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)

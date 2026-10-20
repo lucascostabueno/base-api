@@ -1,11 +1,15 @@
 package br.com.core.base.api.modules.setting.user.domain;
 
+import br.com.core.base.api.common.multitenancy.UserType;
+import br.com.core.base.api.modules.setting.company.domain.AuthCompany;
 import br.com.core.base.api.modules.setting.profile.domain.AuthProfile;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.annotations.Immutable;
 
+import java.util.Optional;
 import java.util.UUID;
 
 @Entity
@@ -26,9 +30,22 @@ public class AuthUser {
   private String password;
 
   @Column(name = "tenant_id")
-  private String tenantId;
+  private UUID tenantId;
+
+  @Enumerated(EnumType.STRING)
+  @Column(name = "user_type")
+  private UserType userType;
+
+  @Getter(AccessLevel.NONE)
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "tenant_id", insertable = false, updatable = false)
+  private AuthCompany company;
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "profile_id", insertable = false, updatable = false)
   private AuthProfile profile;
+
+  public Optional<UUID> getParentTenantId() {
+    return Optional.ofNullable(company).flatMap(AuthCompany::getParentId);
+  }
 }

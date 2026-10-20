@@ -20,6 +20,13 @@ public final class SecurityConstants {
   public static final String SECURITY_SCHEME_NAME = "bearerAuth";
   public static final String BEARER_FORMAT = "JWT";
 
+  // Multi-Tenancy: tenant de atuação (operador global: qualquer empresa; matriz: as próprias
+  // filiais)
+  public static final String HEADER_ACTING_TENANT = "X-Tenant-ID";
+
+  // Bean do Spring MVC que traduz exceções lançadas fora do DispatcherServlet (filtros)
+  public static final String HANDLER_EXCEPTION_RESOLVER_BEAN = "handlerExceptionResolver";
+
   // Key & Encoders
   public static final String DEFAULT_JWT_KEY_ID = "base-api-key";
   public static final String ENCODING_ID_ARGON2 = "argon2";

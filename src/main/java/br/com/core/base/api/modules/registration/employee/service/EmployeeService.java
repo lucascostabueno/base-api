@@ -1,5 +1,7 @@
 package br.com.core.base.api.modules.registration.employee.service;
 
+import br.com.core.base.api.common.exception.ResourceAlreadyExistsException;
+import br.com.core.base.api.common.multitenancy.TenantContext;
 import br.com.core.base.api.common.service.BaseService;
 import br.com.core.base.api.modules.registration.employee.domain.Employee;
 import br.com.core.base.api.modules.registration.employee.dto.EmployeeRequest;
@@ -30,21 +32,22 @@ public class EmployeeService extends
 
   @Override
   protected void validateCreate(EmployeeRequest request) {
-    if (repository.existsByCpf(request.cpf())) {
-      throw new RuntimeException(MSG_CPF_ALREADY_EXISTS);
+    UUID tenantId = TenantContext.requireWriteTenantId();
+    if (repository.existsByTenantIdAndCpf(tenantId, request.cpf())) {
+      throw new ResourceAlreadyExistsException(MSG_CPF_ALREADY_EXISTS);
     }
-    if (repository.existsByEmail(request.email())) {
-      throw new RuntimeException(MSG_EMAIL_ALREADY_EXISTS);
+    if (repository.existsByTenantIdAndEmail(tenantId, request.email())) {
+      throw new ResourceAlreadyExistsException(MSG_EMAIL_ALREADY_EXISTS);
     }
   }
 
   @Override
   protected void validateUpdate(UUID id, EmployeeRequest request, Employee entity) {
-    if (repository.existsByCpfAndIdNot(request.cpf(), id)) {
-      throw new RuntimeException(MSG_CPF_ALREADY_EXISTS);
+    if (repository.existsByTenantIdAndCpfAndIdNot(entity.getTenantId(), request.cpf(), id)) {
+      throw new ResourceAlreadyExistsException(MSG_CPF_ALREADY_EXISTS);
     }
-    if (repository.existsByEmailAndIdNot(request.email(), id)) {
-      throw new RuntimeException(MSG_EMAIL_ALREADY_EXISTS);
+    if (repository.existsByTenantIdAndEmailAndIdNot(entity.getTenantId(), request.email(), id)) {
+      throw new ResourceAlreadyExistsException(MSG_EMAIL_ALREADY_EXISTS);
     }
   }
 }

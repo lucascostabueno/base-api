@@ -85,3 +85,15 @@ A aplicação implementa um modelo multi-tenant hierárquico estrito baseado em 
 - **Tuning de Conexões e Resiliência:** Ajuste de forma semântica as configurações do pool de conexões do banco de dados (HikariCP), definindo timeouts de conexão, tempos de inatividade e detecção de vazamentos (`leak-detection-threshold`).
 - **Logs Estruturados e Tracing:** Os logs de produção devem ser emitidos em formato estruturado (JSON) contendo identificadores de correlação (`traceId` e `spanId`) para permitir rastreamento distribuído sem comprometer a performance de escrita.
 - **Probes de Saúde Distintas:** Configure separadamente as probes de vivacidade (*liveness*) e prontidão (*readiness*) para assegurar que o orquestrador direcione tráfego apenas quando a aplicação e suas dependências essenciais (Banco de Dados, Redis) estiverem prontas.
+
+19. Localização Oficial dos Mapeamentos e Migrações de Base de Dados
+    Diretório de Migrações (Flyway): Todos os scripts de migração de esquema, criação de tabelas, índices e alterações estruturais da base de dados encontram-se centralizados no diretório oficial:
+    C:\Users\Lucas\Documents\sites\sistemas\base-api\src\main\resources\db\migration
+
+Consulta Obrigatória: Sempre que for necessário analisar o estado atual do esquema relacional, verificar tipos de dados físicos (como uuid), restrições de chaves estrangeiras ou implementar novas versões de migração (ex: V12__...), consulte obrigatoriamente este caminho antes de alterar qualquer entidade JPA ou mapeamento estrutural no código.
+
+## 20. Simplicidade, Legibilidade e Pragmatismo no Código
+
+- **Clareza acima de tudo:** O código deve ser sempre intuitivo, direto e de fácil manutenção. Prefira a abordagem mais simples e legível que resolva o problema com excelência.
+- **Evite Over-engineering e Recursos Obscuros:** É estritamente proibido o uso de recursos exóticos, altamente complexos ou raramente utilizados do Java (como metaprogramação excessiva, reflexão desnecessária, lambdas excessivamente aninhadas ou truques de linguagem obscuros).
+- **Manutenibilidade:** Escreva códigos que qualquer programador da equipa consiga ler, compreender e dar manutenção rapidamente sem precisar de documentação complexa. O padrão de simplicidade e clareza deve prevalecer sempre.

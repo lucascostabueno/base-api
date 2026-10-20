@@ -5,11 +5,18 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.Filter;
 
 import java.util.UUID;
 
+import static br.com.core.base.api.common.multitenancy.TenantFilterConstants.COMPANY_ADDRESS_CONDITION;
+import static br.com.core.base.api.common.multitenancy.TenantFilterConstants.TENANT_DENY_ALL_FILTER;
+import static br.com.core.base.api.common.multitenancy.TenantFilterConstants.TENANT_FILTER;
+
 @Entity
 @Table(name = "company_addresses")
+@Filter(name = TENANT_FILTER, condition = COMPANY_ADDRESS_CONDITION)
+@Filter(name = TENANT_DENY_ALL_FILTER)
 @Getter
 @Setter
 @NoArgsConstructor

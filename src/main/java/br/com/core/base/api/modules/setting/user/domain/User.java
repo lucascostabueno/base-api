@@ -1,6 +1,7 @@
 package br.com.core.base.api.modules.setting.user.domain;
 
 import br.com.core.base.api.common.domain.BaseTenantFullAuditEntity;
+import br.com.core.base.api.common.multitenancy.UserType;
 import br.com.core.base.api.modules.registration.employee.domain.Employee;
 import br.com.core.base.api.modules.setting.profile.domain.Profile;
 import jakarta.persistence.*;
@@ -28,6 +29,10 @@ public class User extends BaseTenantFullAuditEntity {
 
   @Column(name = "password", nullable = false)
   private String password;
+
+  @Enumerated(EnumType.STRING)
+  @Column(name = "user_type", nullable = false, length = 30)
+  private UserType userType;
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "profile_id", nullable = false)

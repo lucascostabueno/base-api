@@ -37,6 +37,10 @@ public class CompanySpecs {
         predicates.add(cb.equal(root.get(Company_.isActive), filter.isActive()));
       }
 
+      if (filter.parentId() != null) {
+        predicates.add(cb.equal(root.get(Company_.parentId), filter.parentId()));
+      }
+
       return cb.and(predicates.toArray(new Predicate[0]));
     };
   }

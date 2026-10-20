@@ -42,7 +42,8 @@ public class CacheConfig implements CachingConfigurer {
         .serializeKeysWith(SerializationPair.fromSerializer(new StringRedisSerializer()))
         .serializeValuesWith(SerializationPair.fromSerializer(RedisSerializer.json()));
 
-    return RedisCacheManager.builder(connectionFactory).cacheDefaults(defaultConfig).build();
+    return RedisCacheManager.builder(connectionFactory).cacheDefaults(defaultConfig)
+        .transactionAware().build();
   }
 
   @Override

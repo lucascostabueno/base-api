@@ -1,5 +1,6 @@
 package br.com.core.base.api.modules.auth.service;
 
+import br.com.core.base.api.common.multitenancy.TenantJwtClaims;
 import br.com.core.base.api.modules.setting.user.domain.AuthUser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -23,11 +24,13 @@ public class AccessTokenService {
     Instant now = Instant.now();
     Instant expiresAt = now.plus(tokenSettings.getAccessTokenTimeToLive());
 
-    JwtClaimsSet claims = JwtClaimsSet.builder().issuer(JWT_ISSUER).issuedAt(now)
-        .expiresAt(expiresAt).subject(user.getId().toString())
-        .claim(CLAIM_USERNAME, user.getUsername()).claim(CLAIM_TENANT_ID, user.getTenantId())
-        .claim(CLAIM_PROFILE_ID, user.getProfile().getId().toString()).build();
+    JwtClaimsSet.Builder claims =
+        JwtClaimsSet.builder().issuer(JWT_ISSUER).issuedAt(now).expiresAt(expiresAt)
+            .subject(user.getId().toString()).claim(CLAIM_USERNAME, user.getUsername())
+            .claim(CLAIM_PROFILE_ID, user.getProfile().getId().toString());
 
-    return encoder.encode(JwtEncoderParameters.from(claims)).getTokenValue();
+    TenantJwtClaims.apply(claims, user.getUserType(), user.getTenantId(), user.getParentTenantId());
+
+    return encoder.encode(JwtEncoderParameters.from(claims.build())).getTokenValue();
   }
 }

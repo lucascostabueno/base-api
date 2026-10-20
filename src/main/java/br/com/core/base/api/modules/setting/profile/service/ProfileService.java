@@ -1,7 +1,9 @@
 package br.com.core.base.api.modules.setting.profile.service;
 
+import br.com.core.base.api.common.multitenancy.TenantCacheKeys;
 import br.com.core.base.api.common.service.BaseService;
 import br.com.core.base.api.config.cache.CacheConstants;
+import br.com.core.base.api.modules.setting.company.service.CompanyHierarchyService;
 import br.com.core.base.api.modules.setting.profile.domain.Permission;
 import br.com.core.base.api.modules.setting.profile.domain.Profile;
 import br.com.core.base.api.modules.setting.profile.dto.ProfileRequest;
@@ -10,14 +12,14 @@ import br.com.core.base.api.modules.setting.profile.dto.ProfileSearchFilter;
 import br.com.core.base.api.modules.setting.profile.mapper.ProfileMapper;
 import br.com.core.base.api.modules.setting.profile.repository.ProfileRepository;
 import br.com.core.base.api.modules.setting.profile.specification.ProfileSpecs;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -26,29 +28,24 @@ public class ProfileService extends
     BaseService<Profile, UUID, ProfileRequest, ProfileSearchFilter, ProfileResponse, ProfileRepository> {
 
   private final PermissionService permissionService;
+  private final CacheManager cacheManager;
+  private final TenantCacheKeys tenantCacheKeys;
+  private final CompanyHierarchyService companyHierarchyService;
 
   public ProfileService(ProfileRepository repository, ProfileMapper mapper,
-      PermissionService permissionService) {
+      PermissionService permissionService, CacheManager cacheManager,
+      TenantCacheKeys tenantCacheKeys, CompanyHierarchyService companyHierarchyService) {
     super(repository, mapper);
     this.permissionService = permissionService;
+    this.cacheManager = cacheManager;
+    this.tenantCacheKeys = tenantCacheKeys;
+    this.companyHierarchyService = companyHierarchyService;
   }
 
   @Override
-  @Cacheable(value = CacheConstants.PROFILES, key = "#id")
+  @Cacheable(value = CacheConstants.PROFILES, key = CacheConstants.TENANT_SCOPED_ID_KEY)
   public ProfileResponse findById(UUID id) {
     return super.findById(id);
-  }
-
-  @Override
-  @CachePut(value = CacheConstants.PROFILES, key = "#id")
-  public ProfileResponse update(UUID id, ProfileRequest request) {
-    return super.update(id, request);
-  }
-
-  @Override
-  @CacheEvict(value = CacheConstants.PROFILES, key = "#id")
-  public void delete(UUID id) {
-    super.delete(id);
   }
 
   @Override
@@ -68,12 +65,22 @@ public class ProfileService extends
 
   @Override
   protected void afterUpdate(Profile entity, ProfileResponse response) {
-    permissionService.evictPermissionsCache(entity.getId());
+    evictCaches(entity);
   }
 
   @Override
-  protected void afterDelete(UUID id) {
-    permissionService.evictPermissionsCache(id);
+  protected void beforeDelete(Profile entity) {
+    evictCaches(entity);
+  }
+
+  private void evictCaches(Profile profile) {
+    permissionService.evictPermissionsCache(profile.getId());
+
+    Optional.ofNullable(cacheManager.getCache(CacheConstants.PROFILES))
+        .ifPresent(cache -> tenantCacheKeys
+            .visibleTo(profile.getTenantId(),
+                companyHierarchyService.findParentId(profile.getTenantId()), profile.getId())
+            .forEach(cache::evict));
   }
 
   private void assignPermissions(Profile entity, Set<UUID> permissionIds) {

@@ -23,7 +23,7 @@ public class AuthProfile {
   private String name;
 
   @Column(name = "tenant_id")
-  private String tenantId;
+  private UUID tenantId;
 
   @ManyToMany(fetch = FetchType.EAGER)
   @JoinTable(name = "profile_permissions", joinColumns = @JoinColumn(name = "profile_id"),

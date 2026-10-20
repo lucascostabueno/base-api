@@ -17,7 +17,7 @@ public class JpaUserDetailsService implements UserDetailsService {
 
   @Override
   public UserDetails loadUserByUsername(String username) {
-    return authUserRepository.findByUsername(username).map(AuthenticatedUser::new)
+    return authUserRepository.findByUsernameWithCompany(username).map(AuthenticatedUser::new)
         .orElseThrow(() -> new UsernameNotFoundException(MSG_BAD_CREDENTIALS));
   }
 }

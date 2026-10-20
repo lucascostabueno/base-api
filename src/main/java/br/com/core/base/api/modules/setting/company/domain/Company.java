@@ -3,8 +3,13 @@ package br.com.core.base.api.modules.setting.company.domain;
 import br.com.core.base.api.common.domain.BaseFullAuditEntity;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.Filter;
 
 import java.util.UUID;
+
+import static br.com.core.base.api.common.multitenancy.TenantFilterConstants.COMPANY_CONDITION;
+import static br.com.core.base.api.common.multitenancy.TenantFilterConstants.TENANT_DENY_ALL_FILTER;
+import static br.com.core.base.api.common.multitenancy.TenantFilterConstants.TENANT_FILTER;
 
 @Entity
 @Getter
@@ -12,6 +17,8 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "companies")
+@Filter(name = TENANT_FILTER, condition = COMPANY_CONDITION)
+@Filter(name = TENANT_DENY_ALL_FILTER)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 public class Company extends BaseFullAuditEntity {
 
@@ -32,4 +39,11 @@ public class Company extends BaseFullAuditEntity {
 
   @Column(name = "cnpj", nullable = false, length = 14)
   private String cnpj;
+
+  @Column(name = "parent_id", updatable = false)
+  private UUID parentId;
+
+  public boolean isBranch() {
+    return parentId != null;
+  }
 }

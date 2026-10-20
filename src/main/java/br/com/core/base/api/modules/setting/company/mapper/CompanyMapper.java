@@ -16,6 +16,7 @@ public interface CompanyMapper extends BaseMapper<Company, CompanyRequest, Compa
   @Override
   @Mapping(target = "id", ignore = true)
   @Mapping(target = "active", constant = "true")
+  @Mapping(target = "parentId", ignore = true)
   Company toEntity(CompanyRequest request);
 
   @Mapping(target = "id", ignore = true)
@@ -24,6 +25,7 @@ public interface CompanyMapper extends BaseMapper<Company, CompanyRequest, Compa
 
   @Override
   @Mapping(target = "id", ignore = true)
+  @Mapping(target = "parentId", ignore = true)
   void updateEntity(CompanyRequest request, @MappingTarget Company entity);
 
   @Mapping(target = "id", ignore = true)
@@ -35,6 +37,7 @@ public interface CompanyMapper extends BaseMapper<Company, CompanyRequest, Compa
   @Mapping(target = "corporateName", source = "company.corporateName")
   @Mapping(target = "cnpj", source = "company.cnpj")
   @Mapping(target = "isActive", source = "company.active")
+  @Mapping(target = "parentId", source = "company.parentId")
   @Mapping(target = "address", source = "address")
   CompanyResponse toResponseWithAddress(Company company, CompanyAddress address);
 }
