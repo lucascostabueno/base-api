@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping(COMPANY_ADDRESS_BASE_PATH)
 @Tag(name = COMPANY_ADDRESS_TAG_NAME, description = COMPANY_ADDRESS_TAG_DESCRIPTION)
 public class CompanyAddressController extends
-    BaseReadController<CompanyAddress, UUID, CompanyAddressRequest, CompanyAddressSearchFilter, CompanyAddressResponse, CompanyAddressRepository> {
+    BaseReadController<CompanyAddress, CompanyAddressRequest, CompanyAddressSearchFilter, CompanyAddressResponse, CompanyAddressRepository> {
 
   public CompanyAddressController(CompanyAddressService service) {
     super(service, RESOURCE_COMPANY_ADDRESS);

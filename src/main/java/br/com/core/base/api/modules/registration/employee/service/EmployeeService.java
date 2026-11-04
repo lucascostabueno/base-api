@@ -19,35 +19,35 @@ import static br.com.core.base.api.common.constant.MessageConstants.*;
 
 @Service
 public class EmployeeService extends
-    BaseService<Employee, UUID, EmployeeRequest, EmployeeSearchFilter, EmployeeResponse, EmployeeRepository> {
+        BaseService<Employee, EmployeeRequest, EmployeeSearchFilter, EmployeeResponse, EmployeeRepository> {
 
-  public EmployeeService(EmployeeRepository repository, EmployeeMapper mapper) {
-    super(repository, mapper);
-  }
+    public EmployeeService(EmployeeRepository repository, EmployeeMapper mapper) {
+        super(repository, mapper);
+    }
 
-  @Override
-  protected Specification<Employee> buildSpecification(EmployeeSearchFilter filter) {
-    return EmployeeSpecs.byFilter(filter);
-  }
+    @Override
+    protected Specification<Employee> buildSpecification(EmployeeSearchFilter filter) {
+        return EmployeeSpecs.byFilter(filter);
+    }
 
-  @Override
-  protected void validateCreate(EmployeeRequest request) {
-    UUID tenantId = TenantContext.requireWriteTenantId();
-    if (repository.existsByTenantIdAndCpf(tenantId, request.cpf())) {
-      throw new ResourceAlreadyExistsException(MSG_CPF_ALREADY_EXISTS);
+    @Override
+    protected void validateCreate(EmployeeRequest request) {
+        Long tenantId = TenantContext.requireWriteTenantId();
+        if (repository.existsByTenantIdAndCpf(tenantId, request.cpf())) {
+            throw new ResourceAlreadyExistsException(MSG_CPF_ALREADY_EXISTS);
+        }
+        if (repository.existsByTenantIdAndEmail(tenantId, request.email())) {
+            throw new ResourceAlreadyExistsException(MSG_EMAIL_ALREADY_EXISTS);
+        }
     }
-    if (repository.existsByTenantIdAndEmail(tenantId, request.email())) {
-      throw new ResourceAlreadyExistsException(MSG_EMAIL_ALREADY_EXISTS);
-    }
-  }
 
-  @Override
-  protected void validateUpdate(UUID id, EmployeeRequest request, Employee entity) {
-    if (repository.existsByTenantIdAndCpfAndIdNot(entity.getTenantId(), request.cpf(), id)) {
-      throw new ResourceAlreadyExistsException(MSG_CPF_ALREADY_EXISTS);
+    @Override
+    protected void validateUpdate(UUID id, EmployeeRequest request, Employee entity) {
+        if (repository.existsByTenantIdAndCpfAndPublicIdNot(entity.getTenantId(), request.cpf(), id)) {
+            throw new ResourceAlreadyExistsException(MSG_CPF_ALREADY_EXISTS);
+        }
+        if (repository.existsByTenantIdAndEmailAndPublicIdNot(entity.getTenantId(), request.email(), id)) {
+            throw new ResourceAlreadyExistsException(MSG_EMAIL_ALREADY_EXISTS);
+        }
     }
-    if (repository.existsByTenantIdAndEmailAndIdNot(entity.getTenantId(), request.email(), id)) {
-      throw new ResourceAlreadyExistsException(MSG_EMAIL_ALREADY_EXISTS);
-    }
-  }
 }

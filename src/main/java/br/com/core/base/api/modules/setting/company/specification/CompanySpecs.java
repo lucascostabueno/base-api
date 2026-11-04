@@ -12,36 +12,36 @@ import org.springframework.util.StringUtils;
 import java.util.ArrayList;
 import java.util.List;
 
-import static br.com.core.base.api.common.specification.SpecUtils.*;
+import static br.com.core.base.api.common.specification.SpecUtils.containsIgnoreCase;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class CompanySpecs {
-  public static Specification<Company> byFilter(CompanySearchFilter filter) {
-    return (root, query, cb) -> {
-      List<Predicate> predicates = new ArrayList<>();
+    public static Specification<Company> byFilter(CompanySearchFilter filter) {
+        return (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
 
-      if (filter.id() != null) {
-        predicates.add(cb.equal(root.get(Company_.id), filter.id()));
-      }
+            if (filter.id() != null) {
+                predicates.add(cb.equal(root.get(Company_.publicId), filter.id()));
+            }
 
-      if (StringUtils.hasText(filter.company())) {
-        predicates.add(
-            cb.like(cb.lower(root.get(Company_.company)), containsIgnoreCase(filter.company())));
-      }
+            if (StringUtils.hasText(filter.company())) {
+                predicates.add(
+                        cb.like(cb.lower(root.get(Company_.company)), containsIgnoreCase(filter.company())));
+            }
 
-      if (StringUtils.hasText(filter.cnpj())) {
-        predicates.add(cb.equal(root.get(Company_.cnpj), filter.cnpj()));
-      }
+            if (StringUtils.hasText(filter.cnpj())) {
+                predicates.add(cb.equal(root.get(Company_.cnpj), filter.cnpj()));
+            }
 
-      if (filter.isActive() != null) {
-        predicates.add(cb.equal(root.get(Company_.isActive), filter.isActive()));
-      }
+            if (filter.isActive() != null) {
+                predicates.add(cb.equal(root.get(Company_.isActive), filter.isActive()));
+            }
 
-      if (filter.parentId() != null) {
-        predicates.add(cb.equal(root.get(Company_.parentId), filter.parentId()));
-      }
+            if (filter.parentId() != null) {
+                predicates.add(cb.equal(root.get(Company_.parent).get(Company_.publicId), filter.parentId()));
+            }
 
-      return cb.and(predicates.toArray(new Predicate[0]));
-    };
-  }
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+    }
 }

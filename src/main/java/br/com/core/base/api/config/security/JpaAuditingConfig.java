@@ -8,15 +8,15 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
 import java.util.Optional;
-import java.util.UUID;
 
+import static br.com.core.base.api.modules.auth.constant.AuthConstants.CLAIM_USER_ID;
 
 @Configuration
 @EnableJpaAuditing
-public class JpaAuditingConfig implements AuditorAware<UUID> {
+public class JpaAuditingConfig implements AuditorAware<Long> {
 
   @Override
-  public Optional<UUID> getCurrentAuditor() {
+  public Optional<Long> getCurrentAuditor() {
 
     Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
@@ -24,9 +24,8 @@ public class JpaAuditingConfig implements AuditorAware<UUID> {
       return Optional.empty();
     }
 
-    UUID authenticatedUserId = UUID.fromString(jwtAuthentication.getToken().getSubject());
-
-    return Optional.of(authenticatedUserId);
+      return Optional.ofNullable(jwtAuthentication.getToken().getClaimAsString(CLAIM_USER_ID))
+              .map(Long::valueOf);
   }
 
 }

@@ -1,7 +1,7 @@
 package br.com.core.base.api.common.dto;
 
-import java.io.Serializable;
+import java.util.UUID;
 
-public interface IdentifiableDTO<ID extends Serializable> {
-  ID id();
+public interface IdentifiableDTO {
+    UUID id();
 }

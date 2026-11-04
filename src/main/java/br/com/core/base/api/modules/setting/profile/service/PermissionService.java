@@ -17,21 +17,22 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class PermissionService {
-  private final PermissionRepository repository;
+    private final PermissionRepository repository;
 
-  @Transactional(readOnly = true)
-  public List<Permission> findAllByIds(Set<UUID> ids) {
-    return Optional.ofNullable(ids).filter(set -> !set.isEmpty()).map(repository::findAllByIds)
-        .orElse(List.of());
-  }
+    @Transactional(readOnly = true)
+    public List<Permission> findAllByIds(Set<Long> ids) {
+        return Optional.ofNullable(ids).filter(set -> !set.isEmpty()).map(repository::findAllByIds)
+                .orElse(List.of());
+    }
 
-  @Transactional(readOnly = true)
-  @Cacheable(value = CacheConstants.PERMISSIONS_BY_PROFILE, key = "#profileId",
-      unless = "#result.isEmpty()")
-  public List<String> findNamesByProfileId(UUID profileId) {
-    return Optional.ofNullable(profileId).map(repository::findNamesByProfileId).orElse(List.of());
-  }
+    @Transactional(readOnly = true)
+    @Cacheable(value = CacheConstants.PERMISSIONS_BY_PROFILE, key = "#profileId",
+            unless = "#result.isEmpty()")
+    public List<String> findNamesByProfileId(Long profileId) {
+        return Optional.ofNullable(profileId).map(repository::findNamesByProfileId).orElse(List.of());
+    }
 
-  @CacheEvict(value = CacheConstants.PERMISSIONS_BY_PROFILE, key = "#profileId")
-  public void evictPermissionsCache(UUID profileId) {}
+    @CacheEvict(value = CacheConstants.PERMISSIONS_BY_PROFILE, key = "#profileId")
+    public void evictPermissionsCache(Long profileId) {
+    }
 }

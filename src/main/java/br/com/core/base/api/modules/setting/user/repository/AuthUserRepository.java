@@ -9,7 +9,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Repository
-public interface AuthUserRepository extends BaseRepository<AuthUser, UUID> {
+public interface AuthUserRepository extends BaseRepository<AuthUser, Long> {
 
     @Query("SELECT u FROM AuthUser u LEFT JOIN FETCH u.company WHERE u.username = :username")
     Optional<AuthUser> findByUsernameWithCompany(String username);

@@ -16,25 +16,29 @@ import static br.com.core.base.api.common.specification.SpecUtils.*;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class EmployeeSpecs {
-  public static Specification<Employee> byFilter(EmployeeSearchFilter filter) {
-    return (root, query, cb) -> {
-      List<Predicate> predicates = new ArrayList<>();
+    public static Specification<Employee> byFilter(EmployeeSearchFilter filter) {
+        return (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
 
-      if (filter.id() != null) {
-        predicates.add(cb.equal(root.get(Employee_.id), filter.id()));
-      }
+            if (filter.id() != null) {
+                predicates.add(cb.equal(root.get(Employee_.publicId), filter.id()));
+            }
 
-      if (StringUtils.hasText(filter.name())) {
-        predicates
-            .add(cb.like(cb.lower(root.get(Employee_.name)), containsIgnoreCase(filter.name())));
-      }
+            if (StringUtils.hasText(filter.cpf())) {
+                predicates.add(cb.equal(root.get(Employee_.cpf), filter.cpf()));
+            }
 
-      if (StringUtils.hasText(filter.email())) {
-        predicates
-            .add(cb.like(cb.lower(root.get(Employee_.email)), containsIgnoreCase(filter.email())));
-      }
+            if (StringUtils.hasText(filter.name())) {
+                predicates
+                        .add(cb.like(cb.lower(root.get(Employee_.name)), containsIgnoreCase(filter.name())));
+            }
 
-      return cb.and(predicates.toArray(new Predicate[0]));
-    };
-  }
+            if (StringUtils.hasText(filter.email())) {
+                predicates
+                        .add(cb.like(cb.lower(root.get(Employee_.email)), containsIgnoreCase(filter.email())));
+            }
+
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+    }
 }

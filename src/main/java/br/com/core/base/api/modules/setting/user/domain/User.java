@@ -6,6 +6,7 @@ import br.com.core.base.api.modules.registration.employee.domain.Employee;
 import br.com.core.base.api.modules.setting.profile.domain.Profile;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.UuidGenerator;
 
 import java.util.UUID;
 
@@ -18,27 +19,31 @@ import java.util.UUID;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 public class User extends BaseTenantFullAuditEntity {
 
-  @Id
-  @EqualsAndHashCode.Include
-  @GeneratedValue(strategy = GenerationType.UUID)
-  @Column(name = "id", updatable = false, nullable = false)
-  private UUID id;
+    @Id
+    @EqualsAndHashCode.Include
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id", updatable = false, nullable = false)
+    private Long id;
 
-  @Column(name = "username", nullable = false, unique = true)
-  private String username;
+    @UuidGenerator
+    @Column(name = "public_id", updatable = false, nullable = false, unique = true)
+    private UUID publicId;
 
-  @Column(name = "password", nullable = false)
-  private String password;
+    @Column(name = "username", nullable = false, unique = true)
+    private String username;
 
-  @Enumerated(EnumType.STRING)
-  @Column(name = "user_type", nullable = false, length = 30)
-  private UserType userType;
+    @Column(name = "password", nullable = false)
+    private String password;
 
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "profile_id", nullable = false)
-  private Profile profile;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "user_type", nullable = false, length = 30)
+    private UserType userType;
 
-  @OneToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "employee_id", nullable = false, unique = true)
-  private Employee employee;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "profile_id", nullable = false)
+    private Profile profile;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "employee_id", nullable = false, unique = true)
+    private Employee employee;
 }

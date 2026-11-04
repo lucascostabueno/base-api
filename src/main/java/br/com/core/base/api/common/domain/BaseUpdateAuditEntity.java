@@ -29,5 +29,5 @@ public abstract class BaseUpdateAuditEntity implements Serializable {
 
   @LastModifiedBy
   @Column(name = "updated_by")
-  private UUID updatedBy;
+  private Long updatedBy;
 }

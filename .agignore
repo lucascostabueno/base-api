@@ -18,9 +18,20 @@ logs/
 .DS_Store
 Thumbs.db
 
+# Containers e Orquestração (Docker / Compose / Kubernetes locais)
+.docker/
+docker-compose.override.yml
+
+# Testes e Relatórios (Cobertura, Surefire Reports, etc.)
+site/
+target/surefire-reports/
+target/failsafe-reports/
+
 # Controle de Versão
 .git/
 .gitignore
 
 # Chaves Privadas Reais (Manter fora do contexto por segurança)
 keys/*.key
+*.p12
+*.jks

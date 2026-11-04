@@ -10,18 +10,21 @@ import org.mapstruct.MappingTarget;
 
 @Mapper(componentModel = "spring")
 public interface CompanyAddressMapper
-    extends BaseMapper<CompanyAddress, CompanyAddressRequest, CompanyAddressResponse> {
+        extends BaseMapper<CompanyAddress, CompanyAddressRequest, CompanyAddressResponse> {
 
-  @Override
-  @Mapping(target = "id", ignore = true)
-  @Mapping(target = "company", ignore = true)
-  CompanyAddress toEntity(CompanyAddressRequest request);
+    @Override
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "publicId", ignore = true)
+    @Mapping(target = "company", ignore = true)
+    CompanyAddress toEntity(CompanyAddressRequest request);
 
-  @Override
-  CompanyAddressResponse toResponse(CompanyAddress entity);
+    @Override
+    @Mapping(target = "id", source = "publicId")
+    CompanyAddressResponse toResponse(CompanyAddress entity);
 
-  @Override
-  @Mapping(target = "id", ignore = true)
-  @Mapping(target = "company", ignore = true)
-  void updateEntity(CompanyAddressRequest request, @MappingTarget CompanyAddress entity);
+    @Override
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "publicId", ignore = true)
+    @Mapping(target = "company", ignore = true)
+    void updateEntity(CompanyAddressRequest request, @MappingTarget CompanyAddress entity);
 }

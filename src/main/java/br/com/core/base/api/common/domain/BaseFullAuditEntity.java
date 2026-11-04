@@ -25,5 +25,5 @@ public abstract class BaseFullAuditEntity extends BaseCreateAuditEntity {
 
   @LastModifiedBy
   @Column(name = "updated_by")
-  private UUID updatedBy;
+  private Long updatedBy;
 }

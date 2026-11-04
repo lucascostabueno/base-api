@@ -19,33 +19,36 @@ import java.util.UUID;
 @Table(name = "users")
 public class AuthUser {
 
-  @Id
-  @Column(name = "id")
-  private UUID id;
+    @Id
+    @Column(name = "id")
+    private Long id;
 
-  @Column(name = "username")
-  private String username;
+    @Column(name = "public_id")
+    private UUID publicId;
 
-  @Column(name = "password")
-  private String password;
+    @Column(name = "username")
+    private String username;
 
-  @Column(name = "tenant_id")
-  private UUID tenantId;
+    @Column(name = "password")
+    private String password;
 
-  @Enumerated(EnumType.STRING)
-  @Column(name = "user_type")
-  private UserType userType;
+    @Column(name = "tenant_id")
+    private Long tenantId;
 
-  @Getter(AccessLevel.NONE)
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "tenant_id", insertable = false, updatable = false)
-  private AuthCompany company;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "user_type")
+    private UserType userType;
 
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "profile_id", insertable = false, updatable = false)
-  private AuthProfile profile;
+    @Getter(AccessLevel.NONE)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "tenant_id", insertable = false, updatable = false)
+    private AuthCompany company;
 
-  public Optional<UUID> getParentTenantId() {
-    return Optional.ofNullable(company).flatMap(AuthCompany::getParentId);
-  }
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "profile_id", insertable = false, updatable = false)
+    private AuthProfile profile;
+
+    public Optional<Long> getParentTenantId() {
+        return Optional.ofNullable(company).flatMap(AuthCompany::getParentId);
+    }
 }

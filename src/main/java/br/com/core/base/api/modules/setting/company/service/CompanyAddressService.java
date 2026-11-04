@@ -15,7 +15,7 @@ import java.util.UUID;
 
 @Service
 public class CompanyAddressService extends
-    BaseReadService<CompanyAddress, UUID, CompanyAddressRequest, CompanyAddressSearchFilter, CompanyAddressResponse, CompanyAddressRepository> {
+    BaseReadService<CompanyAddress, CompanyAddressRequest, CompanyAddressSearchFilter, CompanyAddressResponse, CompanyAddressRepository> {
 
   public CompanyAddressService(CompanyAddressRepository repository, CompanyAddressMapper mapper) {
     super(repository, mapper);

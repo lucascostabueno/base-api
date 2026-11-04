@@ -9,58 +9,58 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import java.io.Serializable;
 import java.net.URI;
+import java.util.UUID;
 
 import static br.com.core.base.api.common.constant.SecurityConstants.*;
 
-public abstract class BaseController<T, ID extends Serializable, RequestDTO, FilterDTO, ResponseDTO extends IdentifiableDTO<ID>, R extends BaseRepository<T, ID>>
-    extends BaseReadController<T, ID, RequestDTO, FilterDTO, ResponseDTO, R> {
+public abstract class BaseController<T, RequestDTO, FilterDTO, ResponseDTO extends IdentifiableDTO, R extends BaseRepository<T, ?>>
+        extends BaseReadController<T, RequestDTO, FilterDTO, ResponseDTO, R> {
 
-  protected final BaseService<T, ID, RequestDTO, FilterDTO, ResponseDTO, R> service;
-  private final String resourceName;
+    protected final BaseService<T, RequestDTO, FilterDTO, ResponseDTO, R> service;
+    private final String resourceName;
 
-  protected BaseController(BaseService<T, ID, RequestDTO, FilterDTO, ResponseDTO, R> service,
-      String resourceName) {
-    super(service, resourceName);
-    this.service = service;
-    this.resourceName = resourceName.toUpperCase();
-  }
+    protected BaseController(BaseService<T, RequestDTO, FilterDTO, ResponseDTO, R> service,
+                             String resourceName) {
+        super(service, resourceName);
+        this.service = service;
+        this.resourceName = resourceName.toUpperCase();
+    }
 
-  public String getAuthorityCreate() {
-    return this.resourceName + SUFFIX_CREATE;
-  }
+    public String getAuthorityCreate() {
+        return this.resourceName + SUFFIX_CREATE;
+    }
 
-  public String getAuthorityUpdate() {
-    return this.resourceName + SUFFIX_UPDATE;
-  }
+    public String getAuthorityUpdate() {
+        return this.resourceName + SUFFIX_UPDATE;
+    }
 
-  public String getAuthorityDelete() {
-    return this.resourceName + SUFFIX_DELETE;
-  }
+    public String getAuthorityDelete() {
+        return this.resourceName + SUFFIX_DELETE;
+    }
 
-  @PostMapping
-  @PreAuthorize("hasAuthority(this.getAuthorityCreate())")
-  public ResponseEntity<ResponseDTO> create(@RequestBody @Valid RequestDTO request) {
-    ResponseDTO response = service.create(request);
+    @PostMapping
+    @PreAuthorize("hasAuthority(this.getAuthorityCreate())")
+    public ResponseEntity<ResponseDTO> create(@RequestBody @Valid RequestDTO request) {
+        ResponseDTO response = service.create(request);
 
-    URI uri = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}")
-        .buildAndExpand(response.id()).toUri();
+        URI uri = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}")
+                .buildAndExpand(response.id()).toUri();
 
-    return ResponseEntity.created(uri).body(response);
-  }
+        return ResponseEntity.created(uri).body(response);
+    }
 
-  @PutMapping("/{id}")
-  @PreAuthorize("hasAuthority(this.getAuthorityUpdate())")
-  public ResponseEntity<ResponseDTO> update(@PathVariable ID id,
-      @RequestBody @Valid RequestDTO request) {
-    return ResponseEntity.ok(service.update(id, request));
-  }
+    @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority(this.getAuthorityUpdate())")
+    public ResponseEntity<ResponseDTO> update(@PathVariable UUID id,
+                                              @RequestBody @Valid RequestDTO request) {
+        return ResponseEntity.ok(service.update(id, request));
+    }
 
-  @DeleteMapping("/{id}")
-  @PreAuthorize("hasAuthority(this.getAuthorityDelete())")
-  public ResponseEntity<Void> delete(@PathVariable ID id) {
-    service.delete(id);
-    return ResponseEntity.noContent().build();
-  }
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority(this.getAuthorityDelete())")
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        service.delete(id);
+        return ResponseEntity.noContent().build();
+    }
 }

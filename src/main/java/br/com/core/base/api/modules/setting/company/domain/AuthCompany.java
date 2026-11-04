@@ -19,15 +19,18 @@ import java.util.UUID;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class AuthCompany {
 
-  @Id
-  @Column(name = "id")
-  private UUID id;
+    @Id
+    @Column(name = "id")
+    private Long id;
 
-  @Getter(AccessLevel.NONE)
-  @Column(name = "parent_id")
-  private UUID parentId;
+    @Column(name = "public_id")
+    private UUID publicId;
 
-  public Optional<UUID> getParentId() {
-    return Optional.ofNullable(parentId);
-  }
+    @Getter(AccessLevel.NONE)
+    @Column(name = "parent_id")
+    private Long parentId;
+
+    public Optional<Long> getParentId() {
+        return Optional.ofNullable(parentId);
+    }
 }

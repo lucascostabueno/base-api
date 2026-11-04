@@ -4,6 +4,7 @@ import br.com.core.base.api.common.domain.BaseFullAuditEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.Filter;
+import org.hibernate.annotations.UuidGenerator;
 
 import java.util.UUID;
 
@@ -22,28 +23,36 @@ import static br.com.core.base.api.common.multitenancy.TenantFilterConstants.TEN
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 public class Company extends BaseFullAuditEntity {
 
-  @Id
-  @EqualsAndHashCode.Include
-  @GeneratedValue(strategy = GenerationType.UUID)
-  @Column(name = "id", updatable = false, nullable = false)
-  private UUID id;
+    @Id
+    @EqualsAndHashCode.Include
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id", updatable = false, nullable = false)
+    private Long id;
 
-  @Column(name = "is_active", nullable = false)
-  private boolean isActive = true;
+    @UuidGenerator
+    @Column(name = "public_id", updatable = false, nullable = false, unique = true)
+    private UUID publicId;
 
-  @Column(name = "company", nullable = false, length = 100)
-  private String company;
+    @Column(name = "is_active", nullable = false)
+    private boolean isActive = true;
 
-  @Column(name = "corporate_name", nullable = false, length = 100)
-  private String corporateName;
+    @Column(name = "company", nullable = false, length = 100)
+    private String company;
 
-  @Column(name = "cnpj", nullable = false, length = 14)
-  private String cnpj;
+    @Column(name = "corporate_name", nullable = false, length = 100)
+    private String corporateName;
 
-  @Column(name = "parent_id", updatable = false)
-  private UUID parentId;
+    @Column(name = "cnpj", nullable = false, length = 14)
+    private String cnpj;
 
-  public boolean isBranch() {
-    return parentId != null;
-  }
+    @Column(name = "parent_id", insertable = false, updatable = false)
+    private Long parentId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "parent_id", updatable = false)
+    private Company parent;
+
+    public boolean isBranch() {
+        return parentId != null || parent != null;
+    }
 }

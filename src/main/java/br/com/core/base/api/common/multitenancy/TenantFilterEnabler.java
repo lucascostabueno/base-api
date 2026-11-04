@@ -28,7 +28,7 @@ public final class TenantFilterEnabler implements Consumer<EntityManager> {
     }
   }
 
-  private static void restrictTo(Session session, Set<UUID> tenantIds) {
+  private static void restrictTo(Session session, Set<Long> tenantIds) {
     session.enableFilter(TENANT_FILTER).setParameterList(TENANT_IDS_PARAM, tenantIds).validate();
   }
 }

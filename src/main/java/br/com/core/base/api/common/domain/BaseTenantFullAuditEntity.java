@@ -23,9 +23,9 @@ public abstract class BaseTenantFullAuditEntity extends BaseFullAuditEntity {
   private static final long serialVersionUID = 1L;
 
   @Column(name = "tenant_id", nullable = false, updatable = false)
-  private UUID tenantId;
+  private Long tenantId;
 
-  public boolean belongsTo(UUID otherTenantId) {
+  public boolean belongsTo(Long otherTenantId) {
     return tenantId != null && tenantId.equals(otherTenantId);
   }
 

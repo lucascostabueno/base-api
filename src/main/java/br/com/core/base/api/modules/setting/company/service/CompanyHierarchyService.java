@@ -27,36 +27,37 @@ import static br.com.core.base.api.config.cache.CacheConstants.TENANT_BRANCHES;
 @RequiredArgsConstructor
 public class CompanyHierarchyService implements TenantDirectory {
 
-  private final CompanyRepository repository;
-  private final AuthCompanyRepository authCompanyRepository;
+    private final CompanyRepository repository;
+    private final AuthCompanyRepository authCompanyRepository;
 
-  @Override
-  @Transactional(readOnly = true)
-  public Optional<TenantNode> findVisible(UUID tenantId) {
-    return repository.findById(tenantId).map(
-        company -> new TenantNode(company.getId(), Optional.ofNullable(company.getParentId())));
-  }
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<TenantNode> findVisible(UUID tenantPublicId) {
+        return repository.findByPublicId(tenantPublicId).map(
+                company -> new TenantNode(company.getId(), Optional.ofNullable(company.getParentId())));
+    }
 
-  @Override
-  @Transactional(readOnly = true)
-  @Cacheable(cacheNames = TENANT_BRANCHES, key = "#matrixId")
-  public Set<UUID> findBranchIds(UUID matrixId) {
-    return authCompanyRepository.findAllByParentId(matrixId).stream().map(AuthCompany::getId)
-        .collect(Collectors.toCollection(HashSet::new));
-  }
+    @Override
+    @Transactional(readOnly = true)
+    @Cacheable(cacheNames = TENANT_BRANCHES, key = "#matrixId")
+    public Set<Long> findBranchIds(Long matrixId) {
+        return authCompanyRepository.findAllByParentId(matrixId).stream().map(AuthCompany::getId)
+                .collect(Collectors.toCollection(HashSet::new));
+    }
 
-  @CacheEvict(cacheNames = TENANT_BRANCHES, key = "#matrixId")
-  public void evictBranchIds(UUID matrixId) {}
+    @CacheEvict(cacheNames = TENANT_BRANCHES, key = "#matrixId")
+    public void evictBranchIds(Long matrixId) {
+    }
 
-  @Transactional(readOnly = true)
-  public Optional<UUID> findParentId(UUID companyId) {
-    return repository.findById(companyId).map(Company::getParentId);
-  }
+    @Transactional(readOnly = true)
+    public Optional<Long> findParentId(Long companyId) {
+        return repository.findById(companyId).map(Company::getParentId);
+    }
 
-  @Transactional(readOnly = true)
-  public TenantAccessLevel resolveAccessLevel(UUID companyId) {
-    return repository.findById(companyId)
-        .map(company -> company.isBranch() ? TenantAccessLevel.BRANCH : TenantAccessLevel.MATRIX)
-        .orElseThrow(() -> new ResourceNotFoundException(MSG_RESOURCE_NOT_FOUND));
-  }
+    @Transactional(readOnly = true)
+    public TenantAccessLevel resolveAccessLevel(Long companyId) {
+        return repository.findById(companyId)
+                .map(company -> company.isBranch() ? TenantAccessLevel.BRANCH : TenantAccessLevel.MATRIX)
+                .orElseThrow(() -> new ResourceNotFoundException(MSG_RESOURCE_NOT_FOUND));
+    }
 }

@@ -7,9 +7,9 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 
 import java.util.Optional;
-import java.util.UUID;
 
-import static br.com.core.base.api.common.constant.MessageConstants.*;
+import static br.com.core.base.api.common.constant.MessageConstants.MSG_TENANT_CLAIMS_INVALID;
+import static br.com.core.base.api.common.constant.MessageConstants.MSG_TENANT_SCOPE_INCONSISTENT;
 import static br.com.core.base.api.modules.auth.constant.AuthConstants.*;
 import static java.util.function.Predicate.not;
 
@@ -17,7 +17,7 @@ import static java.util.function.Predicate.not;
 public final class TenantJwtClaims {
 
   public static JwtClaimsSet.Builder apply(JwtClaimsSet.Builder builder, UserType userType,
-      UUID tenantId, Optional<UUID> parentTenantId) {
+      Long tenantId, Optional<Long> parentTenantId) {
     TenantScope scope = TenantScope.of(userType, tenantId, parentTenantId);
 
     builder.claim(CLAIM_TENANT_ID, scope.tenantId().toString())
@@ -29,12 +29,12 @@ public final class TenantJwtClaims {
   }
 
   public static TenantScope toScope(Jwt jwt) {
-    UserType userType = UserType.valueOf(requiredClaim(jwt, CLAIM_USER_TYPE));
-    UUID tenantId = UUID.fromString(requiredClaim(jwt, CLAIM_TENANT_ID));
-    Optional<UUID> parentTenantId =
-        optionalClaim(jwt, CLAIM_PARENT_TENANT_ID).map(UUID::fromString);
+      UserType userType = UserType.valueOf(requiredClaim(jwt, CLAIM_USER_TYPE));
+      Long tenantId = Long.valueOf(requiredClaim(jwt, CLAIM_TENANT_ID));
+      Optional<Long> parentTenantId =
+              optionalClaim(jwt, CLAIM_PARENT_TENANT_ID).map(Long::valueOf);
 
-    TenantScope scope = TenantScope.of(userType, tenantId, parentTenantId);
+      TenantScope scope = TenantScope.of(userType, tenantId, parentTenantId);
 
     if (!scope.accessLevel().name().equals(requiredClaim(jwt, CLAIM_ACCESS_LEVEL))) {
       throw new TenantAccessDeniedException(MSG_TENANT_SCOPE_INCONSISTENT);

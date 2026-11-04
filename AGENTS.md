@@ -1,5 +1,10 @@
 # Guidelines & Architecture Specifications for Claude Code
 
+## 0. Modo de Operação Restrito (Apenas Instruções no Terminal)
+- **Atuação Exclusiva por Instrução:** O agente de IA **nunca** deve escrever diretamente, modificar, criar ou deletar arquivos no workspace do projeto de forma autônoma.
+- **Papel do Assistente:** O papel da IA restringe-se estritamente a fornecer explicações detalhadas, orientações passo a passo, snippets de código ou comandos de terminal para que o desenvolvedor execute manualmente.
+- **Validação Humana:** Todas as alterações de código propostas devem ser revisadas e aplicadas manualmente por você no seu ambiente local.
+
 ## 1. Arquitetura de Módulos
 O projeto segue uma arquitetura modularizada orientada a domínios de negócio, desacoplando responsabilidades e facilitando a manutenção.
 - **`common/`**: Contém classes genéricas reutilizáveis em toda a aplicação, como `BaseController`, `BaseReadController`, `BaseService`, `BaseReadService`, `BaseRepository`, DTOs base (`IdentifiableDTO`), exceções globais e constantes de segurança/mensagens.

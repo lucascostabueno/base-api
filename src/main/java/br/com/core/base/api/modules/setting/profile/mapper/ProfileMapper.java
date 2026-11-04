@@ -11,16 +11,19 @@ import org.mapstruct.MappingTarget;
 @Mapper(componentModel = "spring")
 public interface ProfileMapper extends BaseMapper<Profile, ProfileRequest, ProfileResponse> {
 
-  @Override
-  @Mapping(target = "id", ignore = true)
-  @Mapping(target = "permissions", ignore = true)
-  Profile toEntity(ProfileRequest request);
+    @Override
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "publicId", ignore = true)
+    @Mapping(target = "permissions", ignore = true)
+    Profile toEntity(ProfileRequest request);
 
-  @Override
-  ProfileResponse toResponse(Profile entity);
+    @Override
+    @Mapping(target = "id", source = "publicId")
+    ProfileResponse toResponse(Profile entity);
 
-  @Override
-  @Mapping(target = "id", ignore = true)
-  @Mapping(target = "permissions", ignore = true)
-  void updateEntity(ProfileRequest request, @MappingTarget Profile entity);
+    @Override
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "publicId", ignore = true)
+    @Mapping(target = "permissions", ignore = true)
+    void updateEntity(ProfileRequest request, @MappingTarget Profile entity);
 }

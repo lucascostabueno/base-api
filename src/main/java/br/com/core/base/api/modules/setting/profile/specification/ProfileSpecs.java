@@ -16,20 +16,20 @@ import static br.com.core.base.api.common.specification.SpecUtils.*;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class ProfileSpecs {
-  public static Specification<Profile> byFilter(ProfileSearchFilter filter) {
-    return (root, query, cb) -> {
-      List<Predicate> predicates = new ArrayList<>();
+    public static Specification<Profile> byFilter(ProfileSearchFilter filter) {
+        return (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
 
-      if (filter.id() != null) {
-        predicates.add(cb.equal(root.get(Profile_.id), filter.id()));
-      }
+            if (filter.id() != null) {
+                predicates.add(cb.equal(root.get(Profile_.publicId), filter.id()));
+            }
 
-      if (StringUtils.hasText(filter.name())) {
-        predicates
-            .add(cb.like(cb.lower(root.get(Profile_.name)), containsIgnoreCase(filter.name())));
-      }
+            if (StringUtils.hasText(filter.name())) {
+                predicates
+                        .add(cb.like(cb.lower(root.get(Profile_.name)), containsIgnoreCase(filter.name())));
+            }
 
-      return cb.and(predicates.toArray(new Predicate[0]));
-    };
-  }
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+    }
 }

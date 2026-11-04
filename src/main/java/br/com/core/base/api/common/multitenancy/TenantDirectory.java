@@ -6,7 +6,7 @@ import java.util.UUID;
 
 public interface TenantDirectory {
 
-  Optional<TenantNode> findVisible(UUID tenantId);
+    Optional<TenantNode> findVisible(UUID tenantPublicId);
 
-  Set<UUID> findBranchIds(UUID matrixId);
+    Set<Long> findBranchIds(Long matrixId);
 }

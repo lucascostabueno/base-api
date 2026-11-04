@@ -7,13 +7,13 @@ import org.springframework.stereotype.Repository;
 import java.util.UUID;
 
 @Repository
-public interface EmployeeRepository extends BaseRepository<Employee, UUID> {
+public interface EmployeeRepository extends BaseRepository<Employee, Long> {
 
-  boolean existsByTenantIdAndCpf(UUID tenantId, String cpf);
+    boolean existsByTenantIdAndCpf(Long tenantId, String cpf);
 
-  boolean existsByTenantIdAndEmail(UUID tenantId, String email);
+    boolean existsByTenantIdAndEmail(Long tenantId, String email);
 
-  boolean existsByTenantIdAndCpfAndIdNot(UUID tenantId, String cpf, UUID id);
+    boolean existsByTenantIdAndCpfAndPublicIdNot(Long tenantId, String cpf, UUID publicId);
 
-  boolean existsByTenantIdAndEmailAndIdNot(UUID tenantId, String email, UUID id);
+    boolean existsByTenantIdAndEmailAndPublicIdNot(Long tenantId, String email, UUID publicId);
 }

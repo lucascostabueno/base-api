@@ -17,79 +17,75 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 public class ProfileService extends
-    BaseService<Profile, UUID, ProfileRequest, ProfileSearchFilter, ProfileResponse, ProfileRepository> {
+        BaseService<Profile, ProfileRequest, ProfileSearchFilter, ProfileResponse, ProfileRepository> {
 
-  private final PermissionService permissionService;
-  private final CacheManager cacheManager;
-  private final TenantCacheKeys tenantCacheKeys;
-  private final CompanyHierarchyService companyHierarchyService;
+    private final PermissionService permissionService;
+    private final CacheManager cacheManager;
+    private final TenantCacheKeys tenantCacheKeys;
+    private final CompanyHierarchyService companyHierarchyService;
 
-  public ProfileService(ProfileRepository repository, ProfileMapper mapper,
-      PermissionService permissionService, CacheManager cacheManager,
-      TenantCacheKeys tenantCacheKeys, CompanyHierarchyService companyHierarchyService) {
-    super(repository, mapper);
-    this.permissionService = permissionService;
-    this.cacheManager = cacheManager;
-    this.tenantCacheKeys = tenantCacheKeys;
-    this.companyHierarchyService = companyHierarchyService;
-  }
-
-  @Override
-  @Cacheable(value = CacheConstants.PROFILES, key = CacheConstants.TENANT_SCOPED_ID_KEY)
-  public ProfileResponse findById(UUID id) {
-    return super.findById(id);
-  }
-
-  @Override
-  protected Specification<Profile> buildSpecification(ProfileSearchFilter filter) {
-    return ProfileSpecs.byFilter(filter);
-  }
-
-  @Override
-  protected void beforeCreate(ProfileRequest request, Profile entity) {
-    assignPermissions(entity, request.permissionIds());
-  }
-
-  @Override
-  protected void beforeUpdate(UUID id, ProfileRequest request, Profile entity) {
-    assignPermissions(entity, request.permissionIds());
-  }
-
-  @Override
-  protected void afterUpdate(Profile entity, ProfileResponse response) {
-    evictCaches(entity);
-  }
-
-  @Override
-  protected void beforeDelete(Profile entity) {
-    evictCaches(entity);
-  }
-
-  private void evictCaches(Profile profile) {
-    permissionService.evictPermissionsCache(profile.getId());
-
-    Optional.ofNullable(cacheManager.getCache(CacheConstants.PROFILES))
-        .ifPresent(cache -> tenantCacheKeys
-            .visibleTo(profile.getTenantId(),
-                companyHierarchyService.findParentId(profile.getTenantId()), profile.getId())
-            .forEach(cache::evict));
-  }
-
-  private void assignPermissions(Profile entity, Set<UUID> permissionIds) {
-    if (permissionIds == null || permissionIds.isEmpty()) {
-      if (entity.getPermissions() != null)
-        entity.getPermissions().clear();
-      return;
+    public ProfileService(ProfileRepository repository, ProfileMapper mapper,
+                          PermissionService permissionService, CacheManager cacheManager,
+                          TenantCacheKeys tenantCacheKeys, CompanyHierarchyService companyHierarchyService) {
+        super(repository, mapper);
+        this.permissionService = permissionService;
+        this.cacheManager = cacheManager;
+        this.tenantCacheKeys = tenantCacheKeys;
+        this.companyHierarchyService = companyHierarchyService;
     }
-    List<Permission> permissions = permissionService.findAllByIds(permissionIds);
-    entity.setPermissions(new HashSet<>(permissions));
-  }
+
+    @Override
+    @Cacheable(value = CacheConstants.PROFILES, key = CacheConstants.TENANT_SCOPED_ID_KEY)
+    public ProfileResponse findById(UUID id) {
+        return super.findById(id);
+    }
+
+    @Override
+    protected Specification<Profile> buildSpecification(ProfileSearchFilter filter) {
+        return ProfileSpecs.byFilter(filter);
+    }
+
+    @Override
+    protected void beforeCreate(ProfileRequest request, Profile entity) {
+        assignPermissions(entity, request.permissionIds());
+    }
+
+    @Override
+    protected void beforeUpdate(UUID id, ProfileRequest request, Profile entity) {
+        assignPermissions(entity, request.permissionIds());
+    }
+
+    @Override
+    protected void afterUpdate(Profile entity, ProfileResponse response) {
+        evictCaches(entity);
+    }
+
+    @Override
+    protected void beforeDelete(Profile entity) {
+        evictCaches(entity);
+    }
+
+    private void evictCaches(Profile profile) {
+        permissionService.evictPermissionsCache(profile.getId());
+
+        Optional.ofNullable(cacheManager.getCache(CacheConstants.PROFILES))
+                .ifPresent(cache -> tenantCacheKeys
+                        .visibleTo(profile.getTenantId(),
+                                companyHierarchyService.findParentId(profile.getTenantId()), profile.getPublicId())
+                        .forEach(cache::evict));
+    }
+
+    private void assignPermissions(Profile entity, Set<Long> permissionIds) {
+        if (permissionIds == null || permissionIds.isEmpty()) {
+            if (entity.getPermissions() != null)
+                entity.getPermissions().clear();
+            return;
+        }
+        List<Permission> permissions = permissionService.findAllByIds(permissionIds);
+        entity.setPermissions(new HashSet<>(permissions));
+    }
 }

@@ -24,7 +24,7 @@ public final class TenantContext {
         .orElseThrow(() -> new TenantAccessDeniedException(MSG_TENANT_CONTEXT_REQUIRED));
   }
 
-  public static UUID requireWriteTenantId() {
+  public static Long requireWriteTenantId() {
     return require().writeTenantId();
   }
 

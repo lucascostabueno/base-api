@@ -19,7 +19,7 @@ import static br.com.core.base.api.modules.registration.employee.constant.Employ
 @RequestMapping(EMPLOYEE_BASE_PATH)
 @Tag(name = SWAGGER_TAG_NAME, description = SWAGGER_TAG_DESCRIPTION)
 public class EmployeeController extends
-    BaseController<Employee, UUID, EmployeeRequest, EmployeeSearchFilter, EmployeeResponse, EmployeeRepository> {
+    BaseController<Employee, EmployeeRequest, EmployeeSearchFilter, EmployeeResponse, EmployeeRepository> {
 
   public EmployeeController(EmployeeService service) {
     super(service, RESOURCE_NAME);

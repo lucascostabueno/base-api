@@ -99,25 +99,21 @@ public class TenantInterceptorFilter extends OncePerRequestFilter {
         : scope;
   }
 
-  private static Optional<UUID> actingTenantId(HttpServletRequest request) {
-    try {
-      return Optional.ofNullable(request.getHeader(HEADER_ACTING_TENANT)).map(String::strip)
-          .filter(not(String::isEmpty)).map(UUID::fromString);
-    } catch (IllegalArgumentException _) {
-      throw new BadRequestException(MSG_TENANT_HEADER_INVALID);
+    private static Optional<UUID> actingTenantId(HttpServletRequest request) {
+        try {
+            return Optional.ofNullable(request.getHeader(HEADER_ACTING_TENANT)).map(String::strip)
+                    .filter(not(String::isEmpty)).map(UUID::fromString);
+        } catch (IllegalArgumentException _) {
+            throw new BadRequestException(MSG_TENANT_HEADER_INVALID);
+        }
     }
-  }
 
-  private TenantScope actAs(TenantScope tokenScope, UUID targetTenantId) {
-    if (tokenScope.tenantId().equals(targetTenantId)) {
-      return tokenScope;
+    private TenantScope actAs(TenantScope tokenScope, UUID targetPublicId) {
+        TenantNode target =
+                TenantContext.callWithin(tokenScope, () -> tenantDirectory.findVisible(targetPublicId))
+                        .orElseThrow(() -> tokenScope.canActOnOtherTenants()
+                                ? new ResourceNotFoundException(MSG_TENANT_ACTING_NOT_FOUND)
+                                : new TenantAccessDeniedException(MSG_TENANT_ACTING_FORBIDDEN));
+        return tokenScope.actingAs(target);
     }
-    if (!tokenScope.canActOnOtherTenants()) {
-      throw new TenantAccessDeniedException(MSG_TENANT_ACTING_FORBIDDEN);
-    }
-    TenantNode target =
-        TenantContext.callWithin(tokenScope, () -> tenantDirectory.findVisible(targetTenantId))
-            .orElseThrow(() -> new ResourceNotFoundException(MSG_TENANT_ACTING_NOT_FOUND));
-    return tokenScope.actingAs(target);
-  }
 }

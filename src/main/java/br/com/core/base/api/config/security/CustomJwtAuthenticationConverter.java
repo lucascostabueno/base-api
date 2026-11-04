@@ -24,7 +24,7 @@ public class CustomJwtAuthenticationConverter
   @Override
   public AbstractAuthenticationToken convert(Jwt jwt) {
     String profileIdStr = jwt.getClaimAsString(CLAIM_PROFILE_ID);
-    UUID profileId = UUID.fromString(profileIdStr);
+    Long profileId = Long.valueOf(profileIdStr);
 
     List<String> permissionNames = permissionService.findNamesByProfileId(profileId);
 

@@ -17,20 +17,22 @@ import static br.com.core.base.api.modules.auth.constant.AuthConstants.*;
 @RequiredArgsConstructor
 public class AccessTokenService {
 
-  private final JwtEncoder encoder;
-  private final TokenSettings tokenSettings;
+    private final JwtEncoder encoder;
+    private final TokenSettings tokenSettings;
 
-  public String generateAccessToken(AuthUser user) {
-    Instant now = Instant.now();
-    Instant expiresAt = now.plus(tokenSettings.getAccessTokenTimeToLive());
+    public String generateAccessToken(AuthUser user) {
+        Instant now = Instant.now();
+        Instant expiresAt = now.plus(tokenSettings.getAccessTokenTimeToLive());
 
-    JwtClaimsSet.Builder claims =
-        JwtClaimsSet.builder().issuer(JWT_ISSUER).issuedAt(now).expiresAt(expiresAt)
-            .subject(user.getId().toString()).claim(CLAIM_USERNAME, user.getUsername())
-            .claim(CLAIM_PROFILE_ID, user.getProfile().getId().toString());
+        JwtClaimsSet.Builder claims =
+                JwtClaimsSet.builder().issuer(JWT_ISSUER).issuedAt(now).expiresAt(expiresAt)
+                        .subject(user.getPublicId().toString())
+                        .claim(CLAIM_USER_ID, user.getId().toString())
+                        .claim(CLAIM_USERNAME, user.getUsername())
+                        .claim(CLAIM_PROFILE_ID, user.getProfile().getId().toString());
 
-    TenantJwtClaims.apply(claims, user.getUserType(), user.getTenantId(), user.getParentTenantId());
+        TenantJwtClaims.apply(claims, user.getUserType(), user.getTenantId(), user.getParentTenantId());
 
-    return encoder.encode(JwtEncoderParameters.from(claims.build())).getTokenValue();
-  }
+        return encoder.encode(JwtEncoderParameters.from(claims.build())).getTokenValue();
+    }
 }

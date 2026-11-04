@@ -11,14 +11,17 @@ import org.mapstruct.MappingTarget;
 @Mapper(componentModel = "spring")
 public interface EmployeeMapper extends BaseMapper<Employee, EmployeeRequest, EmployeeResponse> {
 
-  @Override
-  @Mapping(target = "id", ignore = true)
-  Employee toEntity(EmployeeRequest request);
+    @Override
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "publicId", ignore = true)
+    Employee toEntity(EmployeeRequest request);
 
-  @Override
-  EmployeeResponse toResponse(Employee entity);
+    @Override
+    @Mapping(target = "id", source = "publicId")
+    EmployeeResponse toResponse(Employee entity);
 
-  @Override
-  @Mapping(target = "id", ignore = true)
-  void updateEntity(EmployeeRequest dto, @MappingTarget Employee entity);
+    @Override
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "publicId", ignore = true)
+    void updateEntity(EmployeeRequest dto, @MappingTarget Employee entity);
 }

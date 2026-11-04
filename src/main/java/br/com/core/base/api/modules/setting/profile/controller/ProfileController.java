@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping(PROFILE_BASE_PATH)
 @Tag(name = SWAGGER_TAG_NAME, description = SWAGGER_TAG_DESCRIPTION)
 public class ProfileController extends
-    BaseController<Profile, UUID, ProfileRequest, ProfileSearchFilter, ProfileResponse, ProfileRepository> {
+    BaseController<Profile, ProfileRequest, ProfileSearchFilter, ProfileResponse, ProfileRepository> {
 
   public ProfileController(ProfileService service) {
     super(service, RESOURCE_NAME);

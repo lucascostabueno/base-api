@@ -5,4 +5,4 @@ import br.com.core.base.api.common.multitenancy.UserType;
 
 import java.util.UUID;
 
-public record UserResponse(UUID id,String username,UUID employeeId,UserType userType)implements IdentifiableDTO<UUID>{}
+public record UserResponse(UUID id,String username,UUID employeeId,UserType userType)implements IdentifiableDTO {}

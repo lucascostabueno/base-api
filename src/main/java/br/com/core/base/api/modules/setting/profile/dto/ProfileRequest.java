@@ -3,10 +3,7 @@ package br.com.core.base.api.modules.setting.profile.dto;
 import jakarta.validation.constraints.NotBlank;
 
 import java.util.Set;
-import java.util.UUID;
 
-import static br.com.core.base.api.common.constant.MessageConstants.*;
+import static br.com.core.base.api.common.constant.MessageConstants.MSG_REQUIRED_FIELD;
 
-public record ProfileRequest(@NotBlank(message=MSG_REQUIRED_FIELD)String name,
-
-Set<UUID>permissionIds){}
+public record ProfileRequest(@NotBlank(message = MSG_REQUIRED_FIELD) String name, Set<Long>permissionIds){}

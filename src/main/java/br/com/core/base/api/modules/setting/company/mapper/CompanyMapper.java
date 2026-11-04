@@ -10,34 +10,48 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = CompanyAddressMapper.class)
 public interface CompanyMapper extends BaseMapper<Company, CompanyRequest, CompanyResponse> {
 
-  @Override
-  @Mapping(target = "id", ignore = true)
-  @Mapping(target = "active", constant = "true")
-  @Mapping(target = "parentId", ignore = true)
-  Company toEntity(CompanyRequest request);
+    @Override
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "publicId", ignore = true)
+    @Mapping(target = "active", constant = "true")
+    @Mapping(target = "parentId", ignore = true)
+    @Mapping(target = "parent", ignore = true)
+    Company toEntity(CompanyRequest request);
 
-  @Mapping(target = "id", ignore = true)
-  @Mapping(target = "company", ignore = true)
-  CompanyAddress toAddressEntity(CompanyAddressRequest request);
+    @Override
+    @Mapping(target = "id", source = "publicId")
+    @Mapping(target = "isActive", source = "active")
+    @Mapping(target = "parentId", source = "parent.publicId")
+    @Mapping(target = "address", ignore = true)
+    CompanyResponse toResponse(Company entity);
 
-  @Override
-  @Mapping(target = "id", ignore = true)
-  @Mapping(target = "parentId", ignore = true)
-  void updateEntity(CompanyRequest request, @MappingTarget Company entity);
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "publicId", ignore = true)
+    @Mapping(target = "company", ignore = true)
+    CompanyAddress toAddressEntity(CompanyAddressRequest request);
 
-  @Mapping(target = "id", ignore = true)
-  @Mapping(target = "company", ignore = true)
-  void updateAddressEntity(CompanyAddressRequest request, @MappingTarget CompanyAddress entity);
+    @Override
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "publicId", ignore = true)
+    @Mapping(target = "parentId", ignore = true)
+    @Mapping(target = "parent", ignore = true)
+    @Mapping(target = "active", ignore = true)
+    void updateEntity(CompanyRequest request, @MappingTarget Company entity);
 
-  @Mapping(target = "id", source = "company.id")
-  @Mapping(target = "company", source = "company.company")
-  @Mapping(target = "corporateName", source = "company.corporateName")
-  @Mapping(target = "cnpj", source = "company.cnpj")
-  @Mapping(target = "isActive", source = "company.active")
-  @Mapping(target = "parentId", source = "company.parentId")
-  @Mapping(target = "address", source = "address")
-  CompanyResponse toResponseWithAddress(Company company, CompanyAddress address);
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "publicId", ignore = true)
+    @Mapping(target = "company", ignore = true)
+    void updateAddressEntity(CompanyAddressRequest request, @MappingTarget CompanyAddress entity);
+
+    @Mapping(target = "id", source = "company.publicId")
+    @Mapping(target = "company", source = "company.company")
+    @Mapping(target = "corporateName", source = "company.corporateName")
+    @Mapping(target = "cnpj", source = "company.cnpj")
+    @Mapping(target = "isActive", source = "company.active")
+    @Mapping(target = "parentId", source = "company.parent.publicId")
+    @Mapping(target = "address", source = "address")
+    CompanyResponse toResponseWithAddress(Company company, CompanyAddress address);
 }

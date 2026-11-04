@@ -15,18 +15,21 @@ import java.util.UUID;
 @Table(name = "profiles")
 public class AuthProfile {
 
-  @Id
-  @Column(name = "id")
-  private UUID id;
+    @Id
+    @Column(name = "id")
+    private Long id;
 
-  @Column(name = "name")
-  private String name;
+    @Column(name = "public_id")
+    private UUID publicId;
 
-  @Column(name = "tenant_id")
-  private UUID tenantId;
+    @Column(name = "name")
+    private String name;
 
-  @ManyToMany(fetch = FetchType.EAGER)
-  @JoinTable(name = "profile_permissions", joinColumns = @JoinColumn(name = "profile_id"),
-      inverseJoinColumns = @JoinColumn(name = "permission_id"))
-  private Set<Permission> permissions;
+    @Column(name = "tenant_id")
+    private Long tenantId;
+
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(name = "profile_permissions", joinColumns = @JoinColumn(name = "profile_id"),
+            inverseJoinColumns = @JoinColumn(name = "permission_id"))
+    private Set<Permission> permissions;
 }

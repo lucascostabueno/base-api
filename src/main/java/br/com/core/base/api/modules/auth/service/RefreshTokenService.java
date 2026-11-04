@@ -79,10 +79,10 @@ public class RefreshTokenService {
 
     UUID authenticatedUserId = UUID.fromString(authentication.getToken().getSubject());
 
-    if (!refreshToken.getUser().getId().equals(authenticatedUserId)) {
-      throw new AccessDeniedException(MSG_ACCESS_DENIED);
-    }
+      if (!refreshToken.getUser().getPublicId().equals(authenticatedUserId)) {
+          throw new AccessDeniedException(MSG_ACCESS_DENIED);
+      }
 
-    refreshToken.revoke();
+      refreshToken.revoke();
   }
 }

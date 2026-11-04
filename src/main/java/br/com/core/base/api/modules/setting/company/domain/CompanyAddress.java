@@ -1,11 +1,9 @@
 package br.com.core.base.api.modules.setting.company.domain;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.hibernate.annotations.Filter;
+import org.hibernate.annotations.UuidGenerator;
 
 import java.util.UUID;
 
@@ -23,33 +21,37 @@ import static br.com.core.base.api.common.multitenancy.TenantFilterConstants.TEN
 @AllArgsConstructor
 public class CompanyAddress {
 
-  @Id
-  @Column(name = "company_id")
-  private UUID id;
+    @Id
+    @Column(name = "company_id")
+    private Long id;
 
-  @Column(name = "zip_code", nullable = false, length = 9)
-  private String zipCode;
+    @UuidGenerator
+    @Column(name = "public_id", updatable = false, nullable = false, unique = true)
+    private UUID publicId;
 
-  @Column(name = "address", nullable = false, length = 100)
-  private String address;
+    @Column(name = "zip_code", nullable = false, length = 9)
+    private String zipCode;
 
-  @Column(name = "number", nullable = false, length = 10)
-  private String number;
+    @Column(name = "address", nullable = false, length = 100)
+    private String address;
 
-  @Column(name = "complement", columnDefinition = "TEXT")
-  private String complement;
+    @Column(name = "number", nullable = false, length = 10)
+    private String number;
 
-  @Column(name = "neighborhood", nullable = false, length = 100)
-  private String neighborhood;
+    @Column(name = "complement", columnDefinition = "TEXT")
+    private String complement;
 
-  @Column(name = "city", nullable = false, length = 100)
-  private String city;
+    @Column(name = "neighborhood", nullable = false, length = 100)
+    private String neighborhood;
 
-  @Column(name = "state", nullable = false, length = 2)
-  private String state;
+    @Column(name = "city", nullable = false, length = 100)
+    private String city;
 
-  @OneToOne(fetch = FetchType.LAZY)
-  @MapsId
-  @JoinColumn(name = "company_id")
-  private Company company;
+    @Column(name = "state", nullable = false, length = 2)
+    private String state;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @MapsId
+    @JoinColumn(name = "company_id")
+    private Company company;
 }

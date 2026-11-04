@@ -29,5 +29,5 @@ public abstract class BaseCreateAuditEntity implements Serializable {
 
   @CreatedBy
   @Column(name = "created_by", updatable = false)
-  private UUID createdBy;
+  private Long createdBy;
 }
