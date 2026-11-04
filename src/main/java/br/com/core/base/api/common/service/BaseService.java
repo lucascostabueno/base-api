@@ -2,15 +2,20 @@ package br.com.core.base.api.common.service;
 
 import br.com.core.base.api.common.mapper.BaseMapper;
 import br.com.core.base.api.common.repository.BaseRepository;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
+import java.util.function.Function;
 
 public abstract class BaseService<T, RequestDTO, FilterDTO, ResponseDTO, R extends BaseRepository<T, ?>>
         extends BaseReadService<T, RequestDTO, FilterDTO, ResponseDTO, R> {
 
-    protected BaseService(R repository, BaseMapper<T, RequestDTO, ResponseDTO> mapper) {
-        super(repository, mapper);
+    protected BaseService(
+            R repository,
+            BaseMapper<T, RequestDTO, ResponseDTO> mapper,
+            Function<FilterDTO, Specification<T>> specBuilder) {
+        super(repository, mapper, specBuilder);
     }
 
     protected void validateCreate(RequestDTO request) {}

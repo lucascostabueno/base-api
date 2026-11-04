@@ -9,22 +9,25 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Function;
 
-import static br.com.core.base.api.common.constant.MessageConstants.*;
+import static br.com.core.base.api.common.constant.MessageConstants.MSG_RESOURCE_NOT_FOUND;
 
 public abstract class BaseReadService<T, RequestDTO, FilterDTO, ResponseDTO, R extends BaseRepository<T, ?>> {
 
-    protected R repository;
+    protected final R repository;
     protected final BaseMapper<T, RequestDTO, ResponseDTO> mapper;
+    protected final Function<FilterDTO, Specification<T>> specBuilder;
 
-    protected BaseReadService(R repository, BaseMapper<T, RequestDTO, ResponseDTO> mapper) {
+    protected BaseReadService(
+            R repository,
+            BaseMapper<T, RequestDTO, ResponseDTO> mapper,
+            Function<FilterDTO, Specification<T>> specBuilder) {
         this.repository = repository;
         this.mapper = mapper;
-    }
-
-    protected Specification<T> buildSpecification(FilterDTO filter) {
-        return (root, query, cb) -> cb.conjunction();
+        this.specBuilder = Objects.requireNonNull(specBuilder);
     }
 
     public T findEntityById(UUID id) {
@@ -33,13 +36,11 @@ public abstract class BaseReadService<T, RequestDTO, FilterDTO, ResponseDTO, R e
     }
 
     protected List<T> searchEntities(FilterDTO filter) {
-        Specification<T> spec = buildSpecification(filter);
-        return repository.findAll(spec);
+        return repository.findAll(specBuilder.apply(filter));
     }
 
     protected Page<T> searchPagedEntities(FilterDTO filter, Pageable pageable) {
-        Specification<T> spec = buildSpecification(filter);
-        return repository.findAll(spec, pageable);
+        return repository.findAll(specBuilder.apply(filter), pageable);
     }
 
     @Transactional(readOnly = true)

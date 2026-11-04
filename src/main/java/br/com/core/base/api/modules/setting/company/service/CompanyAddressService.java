@@ -8,21 +8,13 @@ import br.com.core.base.api.modules.setting.company.dto.CompanyAddressSearchFilt
 import br.com.core.base.api.modules.setting.company.mapper.CompanyAddressMapper;
 import br.com.core.base.api.modules.setting.company.repository.CompanyAddressRepository;
 import br.com.core.base.api.modules.setting.company.specification.CompanyAddressSpecs;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
-
-import java.util.UUID;
 
 @Service
 public class CompanyAddressService extends
-    BaseReadService<CompanyAddress, CompanyAddressRequest, CompanyAddressSearchFilter, CompanyAddressResponse, CompanyAddressRepository> {
+        BaseReadService<CompanyAddress, CompanyAddressRequest, CompanyAddressSearchFilter, CompanyAddressResponse, CompanyAddressRepository> {
 
-  public CompanyAddressService(CompanyAddressRepository repository, CompanyAddressMapper mapper) {
-    super(repository, mapper);
-  }
-
-  @Override
-  protected Specification<CompanyAddress> buildSpecification(CompanyAddressSearchFilter filter) {
-    return CompanyAddressSpecs.byFilter(filter);
-  }
+    public CompanyAddressService(CompanyAddressRepository repository, CompanyAddressMapper mapper) {
+        super(repository, mapper, CompanyAddressSpecs::byFilter);
+    }
 }

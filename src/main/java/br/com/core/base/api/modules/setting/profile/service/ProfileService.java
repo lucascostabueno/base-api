@@ -31,7 +31,7 @@ public class ProfileService extends
     public ProfileService(ProfileRepository repository, ProfileMapper mapper,
                           PermissionService permissionService, CacheManager cacheManager,
                           TenantCacheKeys tenantCacheKeys, CompanyHierarchyService companyHierarchyService) {
-        super(repository, mapper);
+        super(repository, mapper, ProfileSpecs::byFilter);
         this.permissionService = permissionService;
         this.cacheManager = cacheManager;
         this.tenantCacheKeys = tenantCacheKeys;
@@ -42,11 +42,6 @@ public class ProfileService extends
     @Cacheable(value = CacheConstants.PROFILES, key = CacheConstants.TENANT_SCOPED_ID_KEY)
     public ProfileResponse findById(UUID id) {
         return super.findById(id);
-    }
-
-    @Override
-    protected Specification<Profile> buildSpecification(ProfileSearchFilter filter) {
-        return ProfileSpecs.byFilter(filter);
     }
 
     @Override

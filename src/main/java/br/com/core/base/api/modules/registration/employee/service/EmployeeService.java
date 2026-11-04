@@ -10,24 +10,19 @@ import br.com.core.base.api.modules.registration.employee.dto.EmployeeSearchFilt
 import br.com.core.base.api.modules.registration.employee.mapper.EmployeeMapper;
 import br.com.core.base.api.modules.registration.employee.repository.EmployeeRepository;
 import br.com.core.base.api.modules.registration.employee.specification.EmployeeSpecs;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
 
-import static br.com.core.base.api.common.constant.MessageConstants.*;
+import static br.com.core.base.api.common.constant.MessageConstants.MSG_CPF_ALREADY_EXISTS;
+import static br.com.core.base.api.common.constant.MessageConstants.MSG_EMAIL_ALREADY_EXISTS;
 
 @Service
 public class EmployeeService extends
         BaseService<Employee, EmployeeRequest, EmployeeSearchFilter, EmployeeResponse, EmployeeRepository> {
 
     public EmployeeService(EmployeeRepository repository, EmployeeMapper mapper) {
-        super(repository, mapper);
-    }
-
-    @Override
-    protected Specification<Employee> buildSpecification(EmployeeSearchFilter filter) {
-        return EmployeeSpecs.byFilter(filter);
+        super(repository, mapper, EmployeeSpecs::byFilter);
     }
 
     @Override

@@ -37,16 +37,11 @@ public class UserService
     public UserService(UserRepository repository, UserMapper mapper, PasswordEncoder passwordEncoder,
                        ProfileRepository profileRepository, EmployeeRepository employeeRepository,
                        CompanyHierarchyService companyHierarchyService) {
-        super(repository, mapper);
+        super(repository, mapper, UserSpecs::byFilter);
         this.passwordEncoder = passwordEncoder;
         this.profileRepository = profileRepository;
         this.employeeRepository = employeeRepository;
         this.companyHierarchyService = companyHierarchyService;
-    }
-
-    @Override
-    protected Specification<User> buildSpecification(UserSearchFilter filter) {
-        return UserSpecs.byFilter(filter);
     }
 
     @Override

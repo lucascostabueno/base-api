@@ -35,15 +35,10 @@ public class CompanyService extends
 
     public CompanyService(CompanyRepository repository, CompanyMapper mapper,
                           CompanyAddressRepository addressRepository, CompanyHierarchyService hierarchyService) {
-        super(repository, mapper);
+        super(repository, mapper, CompanySpecs::byFilter);
         this.addressRepository = addressRepository;
         this.companyMapper = mapper;
         this.hierarchyService = hierarchyService;
-    }
-
-    @Override
-    protected Specification<Company> buildSpecification(CompanySearchFilter filter) {
-        return CompanySpecs.byFilter(filter);
     }
 
     @Override
