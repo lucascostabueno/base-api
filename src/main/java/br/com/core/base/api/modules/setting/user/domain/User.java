@@ -6,9 +6,6 @@ import br.com.core.base.api.modules.registration.employee.domain.Employee;
 import br.com.core.base.api.modules.setting.profile.domain.Profile;
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.UuidGenerator;
-
-import java.util.UUID;
 
 @Entity
 @Getter
@@ -24,10 +21,6 @@ public class User extends BaseTenantFullAuditEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", updatable = false, nullable = false)
     private Long id;
-
-    @UuidGenerator
-    @Column(name = "public_id", updatable = false, nullable = false, unique = true)
-    private UUID publicId;
 
     @Column(name = "username", nullable = false, unique = true)
     private String username;

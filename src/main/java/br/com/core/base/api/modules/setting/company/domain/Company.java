@@ -4,13 +4,8 @@ import br.com.core.base.api.common.domain.BaseFullAuditEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.Filter;
-import org.hibernate.annotations.UuidGenerator;
 
-import java.util.UUID;
-
-import static br.com.core.base.api.common.multitenancy.TenantFilterConstants.COMPANY_CONDITION;
-import static br.com.core.base.api.common.multitenancy.TenantFilterConstants.TENANT_DENY_ALL_FILTER;
-import static br.com.core.base.api.common.multitenancy.TenantFilterConstants.TENANT_FILTER;
+import static br.com.core.base.api.common.multitenancy.TenantFilterConstants.*;
 
 @Entity
 @Getter
@@ -28,10 +23,6 @@ public class Company extends BaseFullAuditEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", updatable = false, nullable = false)
     private Long id;
-
-    @UuidGenerator
-    @Column(name = "public_id", updatable = false, nullable = false, unique = true)
-    private UUID publicId;
 
     @Column(name = "is_active", nullable = false)
     private boolean isActive = true;

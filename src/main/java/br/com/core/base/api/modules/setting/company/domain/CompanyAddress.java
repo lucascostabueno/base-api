@@ -1,15 +1,14 @@
 package br.com.core.base.api.modules.setting.company.domain;
 
+import br.com.core.base.api.common.domain.BaseEntity;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.hibernate.annotations.Filter;
-import org.hibernate.annotations.UuidGenerator;
 
-import java.util.UUID;
-
-import static br.com.core.base.api.common.multitenancy.TenantFilterConstants.COMPANY_ADDRESS_CONDITION;
-import static br.com.core.base.api.common.multitenancy.TenantFilterConstants.TENANT_DENY_ALL_FILTER;
-import static br.com.core.base.api.common.multitenancy.TenantFilterConstants.TENANT_FILTER;
+import static br.com.core.base.api.common.multitenancy.TenantFilterConstants.*;
 
 @Entity
 @Table(name = "company_addresses")
@@ -19,15 +18,11 @@ import static br.com.core.base.api.common.multitenancy.TenantFilterConstants.TEN
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class CompanyAddress {
+public class CompanyAddress extends BaseEntity {
 
     @Id
     @Column(name = "company_id")
     private Long id;
-
-    @UuidGenerator
-    @Column(name = "public_id", updatable = false, nullable = false, unique = true)
-    private UUID publicId;
 
     @Column(name = "zip_code", nullable = false, length = 9)
     private String zipCode;

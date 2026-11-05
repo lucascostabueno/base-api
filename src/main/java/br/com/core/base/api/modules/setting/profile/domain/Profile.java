@@ -23,10 +23,6 @@ public class Profile extends BaseTenantFullAuditEntity {
     @Column(name = "id", updatable = false, nullable = false)
     private Long id;
 
-    @UuidGenerator
-    @Column(name = "public_id", updatable = false, nullable = false, unique = true)
-    private UUID publicId;
-
     @Column(name = "name", nullable = false)
     private String name;
 
