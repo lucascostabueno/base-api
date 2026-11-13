@@ -17,58 +17,89 @@ import org.springframework.data.redis.serializer.RedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 import java.time.Duration;
+import java.util.Map;
 
 import static br.com.core.base.api.common.constant.MessageConstants.*;
+import static br.com.core.base.api.config.cache.CacheConstants.*;
 
 @Slf4j
 @Configuration
 @EnableCaching
 public class CacheConfig implements CachingConfigurer {
 
-  private static final String REDIS_KEY_SEPARATOR = "::";
+    private static final String REDIS_KEY_SEPARATOR = "::";
 
-  @Value("${base.cache.ttl-minutes:30}")
-  private long defaultTtlMinutes;
+    @Value("${base.cache.ttl-minutes}")
+    private long defaultTtlMinutes;
 
-  @Value("${base.cache.key-prefix:base-api}")
-  private String keyPrefix;
+    @Value("${base.cache.permissions-ttl-minutes}")
+    private long permissionsTtlMinutes;
 
-  @Bean
-  public RedisCacheManager cacheManager(RedisConnectionFactory connectionFactory) {
-    RedisCacheConfiguration defaultConfig = RedisCacheConfiguration.defaultCacheConfig()
-        .entryTtl(Duration.ofMinutes(defaultTtlMinutes)).disableCachingNullValues()
-        .computePrefixWith(
-            cacheName -> keyPrefix + REDIS_KEY_SEPARATOR + cacheName + REDIS_KEY_SEPARATOR)
-        .serializeKeysWith(SerializationPair.fromSerializer(new StringRedisSerializer()))
-        .serializeValuesWith(SerializationPair.fromSerializer(RedisSerializer.json()));
+    @Value("${base.cache.tenant-ttl-minutes}")
+    private long tenantTtlMinutes;
 
-    return RedisCacheManager.builder(connectionFactory).cacheDefaults(defaultConfig)
-        .transactionAware().build();
-  }
+    @Value("${base.cache.profiles-ttl-minutes}")
+    private long profilesTtlMinutes;
 
-  @Override
-  public CacheErrorHandler errorHandler() {
-    return new SimpleCacheErrorHandler() {
-      @Override
-      public void handleCacheGetError(RuntimeException exception, Cache cache, Object key) {
-        log.error(LOG_CACHE_GET_ERROR, key, cache.getName(), exception);
-      }
+    @Value("${base.cache.companies-ttl-minutes}")
+    private long companiesTtlMinutes;
 
-      @Override
-      public void handleCachePutError(RuntimeException exception, Cache cache, Object key,
-          Object value) {
-        log.error(LOG_CACHE_PUT_ERROR, key, cache.getName(), exception);
-      }
+    @Value("${base.cache.key-prefix}")
+    private String keyPrefix;
 
-      @Override
-      public void handleCacheEvictError(RuntimeException exception, Cache cache, Object key) {
-        log.error(LOG_CACHE_EVICT_ERROR, key, cache.getName(), exception);
-      }
+    @Bean
+    public RedisCacheManager cacheManager(RedisConnectionFactory connectionFactory) {
+        RedisCacheConfiguration defaultConfig = buildCacheConfig(Duration.ofMinutes(defaultTtlMinutes));
 
-      @Override
-      public void handleCacheClearError(RuntimeException exception, Cache cache) {
-        log.error(LOG_CACHE_CLEAR_ERROR, cache.getName(), exception);
-      }
-    };
-  }
+        Map<String, RedisCacheConfiguration> customConfigs = Map.of(
+                PERMISSIONS_BY_PROFILE, buildCacheConfig(Duration.ofMinutes(permissionsTtlMinutes)),
+                TENANT_BRANCHES, buildCacheConfig(Duration.ofMinutes(tenantTtlMinutes)),
+                TENANT_NODES, buildCacheConfig(Duration.ofMinutes(tenantTtlMinutes)),
+                TENANT_ACCESS_LEVEL, buildCacheConfig(Duration.ofMinutes(tenantTtlMinutes)),
+                PROFILES, buildCacheConfig(Duration.ofMinutes(profilesTtlMinutes)),
+                COMPANIES, buildCacheConfig(Duration.ofMinutes(companiesTtlMinutes))
+        );
+
+        return RedisCacheManager.builder(connectionFactory)
+                .cacheDefaults(defaultConfig)
+                .withInitialCacheConfigurations(customConfigs)
+                .transactionAware()
+                .build();
+    }
+
+    private RedisCacheConfiguration buildCacheConfig(Duration ttl) {
+        return RedisCacheConfiguration.defaultCacheConfig()
+                .entryTtl(ttl)
+                .disableCachingNullValues()
+                .computePrefixWith(
+                        cacheName -> keyPrefix + REDIS_KEY_SEPARATOR + cacheName + REDIS_KEY_SEPARATOR)
+                .serializeKeysWith(SerializationPair.fromSerializer(new StringRedisSerializer()))
+                .serializeValuesWith(SerializationPair.fromSerializer(RedisSerializer.json()));
+    }
+
+    @Override
+    public CacheErrorHandler errorHandler() {
+        return new SimpleCacheErrorHandler() {
+            @Override
+            public void handleCacheGetError(RuntimeException exception, Cache cache, Object key) {
+                log.error(LOG_CACHE_GET_ERROR, key, cache.getName(), exception);
+            }
+
+            @Override
+            public void handleCachePutError(
+                    RuntimeException exception, Cache cache, Object key, Object value) {
+                log.error(LOG_CACHE_PUT_ERROR, key, cache.getName(), exception);
+            }
+
+            @Override
+            public void handleCacheEvictError(RuntimeException exception, Cache cache, Object key) {
+                log.error(LOG_CACHE_EVICT_ERROR, key, cache.getName(), exception);
+            }
+
+            @Override
+            public void handleCacheClearError(RuntimeException exception, Cache cache) {
+                log.error(LOG_CACHE_CLEAR_ERROR, cache.getName(), exception);
+            }
+        };
+    }
 }

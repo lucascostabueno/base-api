@@ -18,71 +18,76 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.util.List;
 import java.util.UUID;
 
 import static br.com.core.base.api.common.constant.MessageConstants.*;
+import static br.com.core.base.api.common.utils.CryptoUtils.hashToken;
 
 @Service
 @RequiredArgsConstructor
 public class RefreshTokenService {
 
-  private final RefreshTokenRepository refreshTokenRepository;
-  private final TokenSettings tokenSettings;
-  private final AccessTokenService accessTokenService;
-  private final LoginResponseFactory loginResponseFactory;
+    private final RefreshTokenRepository refreshTokenRepository;
+    private final RefreshTokenRevocationHandler revocationHandler;
+    private final TokenSettings tokenSettings;
+    private final AccessTokenService accessTokenService;
+    private final LoginResponseFactory loginResponseFactory;
 
-  public RefreshToken createRefreshToken(AuthUser user) {
-    Instant expiresAt = Instant.now().plus(tokenSettings.getRefreshTokenTimeToLive());
-    RefreshToken refreshToken = new RefreshToken(user, expiresAt);
-    return refreshTokenRepository.save(refreshToken);
-  }
-
-  @Transactional
-  public LoginResponse refresh(RefreshTokenRequest request) {
-    RefreshToken refreshToken = refreshTokenRepository.findByToken(request.refreshToken())
-        .orElseThrow(() -> new BadCredentialsException(MSG_INVALID_REFRESH_TOKEN));
-
-    validateRefreshToken(refreshToken);
-
-    refreshToken.revoke();
-
-    RefreshToken newRefreshToken = createRefreshToken(refreshToken.getUser());
-    String accessToken = accessTokenService.generateAccessToken(refreshToken.getUser());
-
-    return loginResponseFactory.toLoginResponse(accessToken, newRefreshToken);
-  }
-
-  private void validateRefreshToken(RefreshToken refreshToken) {
-    if (Boolean.TRUE.equals(refreshToken.getRevoked())) {
-      revokeAllUserTokens(refreshToken.getUser());
-      throw new BadCredentialsException(MSG_INVALID_REFRESH_TOKEN);
+    public RefreshToken createRefreshToken(AuthUser user) {
+        Instant expiresAt = Instant.now().plus(tokenSettings.getRefreshTokenTimeToLive());
+        RefreshToken refreshToken = new RefreshToken(user, expiresAt);
+        return refreshTokenRepository.save(refreshToken);
     }
 
-    if (refreshToken.isExpired()) {
-      throw new CredentialsExpiredException(MSG_EXPIRED_REFRESH_TOKEN);
+    @Transactional
+    public LoginResponse refresh(RefreshTokenRequest request) {
+        String tokenHash = hashToken(request.refreshToken());
+        RefreshToken refreshToken = refreshTokenRepository.findByToken(tokenHash)
+                .orElseThrow(() -> new BadCredentialsException(MSG_INVALID_REFRESH_TOKEN));
+
+        validateRefreshToken(refreshToken);
+
+        refreshToken.revoke();
+
+        AuthUser user = refreshToken.getUser();
+        RefreshToken newRefreshToken = createRefreshToken(user);
+        String accessToken = accessTokenService.generateAccessToken(user);
+
+        return loginResponseFactory.toLoginResponse(accessToken, newRefreshToken);
     }
-  }
 
-  public void revokeAllUserTokens(AuthUser user) {
-    List<RefreshToken> activeTokens = refreshTokenRepository.findAllByUserAndRevokedFalse(user);
-    activeTokens.forEach(RefreshToken::revoke);
-  }
+    private void validateRefreshToken(RefreshToken refreshToken) {
+        AuthUser user = refreshToken.getUser();
+        if (Boolean.TRUE.equals(refreshToken.getRevoked())) {
+            revocationHandler.revokeAllUserTokensAsync(user.getId());
+            throw new BadCredentialsException(MSG_INVALID_REFRESH_TOKEN);
+        }
 
-  @Transactional
-  public void logout(LogoutRequest request) {
-    RefreshToken refreshToken = refreshTokenRepository.findByToken(request.refreshToken())
-        .orElseThrow(() -> new BadCredentialsException(MSG_INVALID_REFRESH_TOKEN));
+        if (!user.isCompanyActive()) {
+            revocationHandler.revokeAllUserTokensAsync(user.getId());
+            throw new BadCredentialsException(MSG_BAD_CREDENTIALS);
+        }
 
-    JwtAuthenticationToken authentication =
-        (JwtAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
+        if (refreshToken.isExpired()) {
+            throw new CredentialsExpiredException(MSG_EXPIRED_REFRESH_TOKEN);
+        }
+    }
 
-    UUID authenticatedUserId = UUID.fromString(authentication.getToken().getSubject());
+    @Transactional
+    public void logout(LogoutRequest request) {
+        String tokenHash = hashToken(request.refreshToken());
+        RefreshToken refreshToken = refreshTokenRepository.findByToken(tokenHash)
+                .orElseThrow(() -> new BadCredentialsException(MSG_INVALID_REFRESH_TOKEN));
 
-      if (!refreshToken.getUser().getPublicId().equals(authenticatedUserId)) {
-          throw new AccessDeniedException(MSG_ACCESS_DENIED);
-      }
+        JwtAuthenticationToken authentication =
+                (JwtAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
 
-      refreshToken.revoke();
-  }
+        UUID authenticatedUserId = UUID.fromString(authentication.getToken().getSubject());
+
+        if (!refreshToken.getUser().getPublicId().equals(authenticatedUserId)) {
+            throw new AccessDeniedException(MSG_ACCESS_DENIED);
+        }
+
+        refreshToken.revoke();
+    }
 }

@@ -2,13 +2,14 @@ package br.com.core.base.api.modules.auth.domain;
 
 import br.com.core.base.api.modules.setting.user.domain.AuthUser;
 import jakarta.persistence.*;
-import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.Instant;
 import java.util.UUID;
+
+import static br.com.core.base.api.common.utils.CryptoUtils.hashToken;
 
 @Entity
 @Getter
@@ -29,6 +30,9 @@ public class RefreshToken {
     @Column(name = "token", nullable = false, unique = true)
     private String token;
 
+    @Transient
+    private String rawToken;
+
     @Column(name = "expires_at", nullable = false)
     private Instant expiresAt;
 
@@ -37,7 +41,8 @@ public class RefreshToken {
 
     public RefreshToken(AuthUser user, Instant expiresAt) {
         this.user = user;
-        this.token = UUID.randomUUID().toString();
+        this.rawToken = UUID.randomUUID().toString();
+        this.token = hashToken(this.rawToken);
         this.expiresAt = expiresAt;
     }
 

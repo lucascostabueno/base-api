@@ -3,10 +3,10 @@ package br.com.core.base.api.modules.setting.profile.domain;
 import br.com.core.base.api.common.domain.BaseTenantFullAuditEntity;
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.UuidGenerator;
 
+import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 
 @Entity
 @Getter
@@ -26,8 +26,14 @@ public class Profile extends BaseTenantFullAuditEntity {
     @Column(name = "name", nullable = false)
     private String name;
 
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(name = "profile_permissions", joinColumns = @JoinColumn(name = "profile_id"),
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "profile_permissions",
+            joinColumns = @JoinColumn(name = "profile_id"),
             inverseJoinColumns = @JoinColumn(name = "permission_id"))
     private Set<Permission> permissions;
+
+    public Set<Permission> getPermissions() {
+        return Optional.ofNullable(this.permissions).orElseGet(() -> this.permissions = new HashSet<>());
+    }
 }

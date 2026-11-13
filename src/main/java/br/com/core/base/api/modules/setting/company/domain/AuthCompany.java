@@ -26,6 +26,9 @@ public class AuthCompany {
     @Column(name = "public_id")
     private UUID publicId;
 
+    @Column(name = "is_active", nullable = false)
+    private boolean active;
+
     @Getter(AccessLevel.NONE)
     @Column(name = "parent_id")
     private Long parentId;

@@ -51,4 +51,8 @@ public class AuthUser {
     public Optional<Long> getParentTenantId() {
         return Optional.ofNullable(company).flatMap(AuthCompany::getParentId);
     }
+
+    public boolean isCompanyActive() {
+        return Optional.ofNullable(company).map(AuthCompany::isActive).orElse(false);
+    }
 }

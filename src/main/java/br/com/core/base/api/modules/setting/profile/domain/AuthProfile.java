@@ -28,8 +28,10 @@ public class AuthProfile {
     @Column(name = "tenant_id")
     private Long tenantId;
 
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(name = "profile_permissions", joinColumns = @JoinColumn(name = "profile_id"),
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "profile_permissions",
+            joinColumns = @JoinColumn(name = "profile_id"),
             inverseJoinColumns = @JoinColumn(name = "permission_id"))
     private Set<Permission> permissions;
 }

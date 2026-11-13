@@ -44,7 +44,8 @@ public abstract class BaseSpecs {
 
         public SpecBuilder<T> likeIgnoreCase(SingularAttribute<? super T, String> attribute, String value) {
             if (StringUtils.hasText(value)) {
-                predicates.add(cb.like(cb.lower(root.get(attribute)), SpecUtils.containsIgnoreCase(value)));
+                predicates.add(cb.like(cb.lower(root.get(attribute)), SpecUtils.containsIgnoreCase(value),
+                        SpecUtils.LIKE_ESCAPE_CHAR));
             }
             return this;
         }

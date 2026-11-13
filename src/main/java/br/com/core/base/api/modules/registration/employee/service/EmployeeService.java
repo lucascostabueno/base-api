@@ -1,6 +1,7 @@
 package br.com.core.base.api.modules.registration.employee.service;
 
 import br.com.core.base.api.common.exception.ResourceAlreadyExistsException;
+import br.com.core.base.api.common.exception.ResourceNotFoundException;
 import br.com.core.base.api.common.multitenancy.TenantContext;
 import br.com.core.base.api.common.service.BaseService;
 import br.com.core.base.api.modules.registration.employee.domain.Employee;
@@ -12,10 +13,10 @@ import br.com.core.base.api.modules.registration.employee.repository.EmployeeRep
 import br.com.core.base.api.modules.registration.employee.specification.EmployeeSpecs;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
 import java.util.UUID;
 
-import static br.com.core.base.api.common.constant.MessageConstants.MSG_CPF_ALREADY_EXISTS;
-import static br.com.core.base.api.common.constant.MessageConstants.MSG_EMAIL_ALREADY_EXISTS;
+import static br.com.core.base.api.common.constant.MessageConstants.*;
 
 @Service
 public class EmployeeService extends
@@ -23,6 +24,12 @@ public class EmployeeService extends
 
     public EmployeeService(EmployeeRepository repository, EmployeeMapper mapper) {
         super(repository, mapper, EmployeeSpecs::byFilter);
+    }
+
+    public Employee requireByPublicIdAndTenant(UUID publicId, Long tenantId) {
+        return Optional.of(findEntityById(publicId))
+                .filter(employee -> employee.belongsTo(tenantId))
+                .orElseThrow(() -> new ResourceNotFoundException(MSG_EMPLOYEE_NOT_FOUND));
     }
 
     @Override
