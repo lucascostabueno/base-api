@@ -10,17 +10,16 @@ import br.com.core.base.api.modules.setting.user.dto.UserSearchFilter;
 import br.com.core.base.api.modules.setting.user.repository.UserRepository;
 import br.com.core.base.api.modules.setting.user.service.UserService;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import java.util.UUID;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping(USER_BASE_PATH)
 @Tag(name = SWAGGER_TAG_NAME, description = SWAGGER_TAG_DESCRIPTION)
-public class UserController extends
-    BaseController<User, UserRequest, UserSearchFilter, UserResponse, UserRepository> {
+public class UserController
+        extends BaseController<User, UserRequest, UserSearchFilter, UserResponse, UserRepository> {
 
-  public UserController(UserService service) {
-    super(service, RESOURCE_NAME);
-  }
+    public UserController(UserService service) {
+        super(service, RESOURCE_NAME);
+    }
 }

@@ -12,8 +12,7 @@ import org.springframework.data.jpa.domain.Specification;
 public final class UserSpecs extends BaseSpecs {
 
     public static Specification<User> byFilter(UserSearchFilter filter) {
-        return buildFullAuditSpec(filter, builder -> builder
-                .likeIgnoreCase(User_.username, filter.username())
-        );
+        return buildFullAuditSpec(
+                filter, builder -> builder.likeIgnoreCase(User_.username, filter.username()));
     }
 }

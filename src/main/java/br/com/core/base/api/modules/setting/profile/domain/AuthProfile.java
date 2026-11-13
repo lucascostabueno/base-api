@@ -1,12 +1,11 @@
 package br.com.core.base.api.modules.setting.profile.domain;
 
 import jakarta.persistence.*;
+import java.util.Set;
+import java.util.UUID;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.annotations.Immutable;
-
-import java.util.Set;
-import java.util.UUID;
 
 @Entity
 @Getter

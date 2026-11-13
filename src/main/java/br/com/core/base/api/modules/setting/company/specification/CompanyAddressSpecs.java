@@ -12,10 +12,11 @@ import org.springframework.data.jpa.domain.Specification;
 public final class CompanyAddressSpecs extends BaseSpecs {
 
     public static Specification<CompanyAddress> byFilter(CompanyAddressSearchFilter filter) {
-        return buildBaseSpec(filter, builder -> builder
-                .equal(CompanyAddress_.zipCode, filter.zipCode())
-                .likeIgnoreCase(CompanyAddress_.city, filter.city())
-                .equal(CompanyAddress_.state, filter.state())
-        );
+        return buildBaseSpec(
+                filter,
+                builder ->
+                        builder.equal(CompanyAddress_.zipCode, filter.zipCode())
+                                .likeIgnoreCase(CompanyAddress_.city, filter.city())
+                                .equal(CompanyAddress_.state, filter.state()));
     }
 }

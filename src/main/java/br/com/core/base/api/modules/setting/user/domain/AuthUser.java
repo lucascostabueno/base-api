@@ -4,13 +4,12 @@ import br.com.core.base.api.common.multitenancy.UserType;
 import br.com.core.base.api.modules.setting.company.domain.AuthCompany;
 import br.com.core.base.api.modules.setting.profile.domain.AuthProfile;
 import jakarta.persistence.*;
+import java.util.Optional;
+import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.annotations.Immutable;
-
-import java.util.Optional;
-import java.util.UUID;
 
 @Entity
 @Getter

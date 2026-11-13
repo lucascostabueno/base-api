@@ -2,13 +2,13 @@ package br.com.core.base.api.common.service;
 
 import br.com.core.base.api.common.mapper.BaseMapper;
 import br.com.core.base.api.common.repository.BaseRepository;
+import java.util.UUID;
+import java.util.function.Function;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.UUID;
-import java.util.function.Function;
-
-public abstract class BaseService<T, RequestDTO, FilterDTO, ResponseDTO, R extends BaseRepository<T, ?>>
+public abstract class BaseService<
+                T, RequestDTO, FilterDTO, ResponseDTO, R extends BaseRepository<T, ?>>
         extends BaseReadService<T, RequestDTO, FilterDTO, ResponseDTO, R> {
 
     protected BaseService(

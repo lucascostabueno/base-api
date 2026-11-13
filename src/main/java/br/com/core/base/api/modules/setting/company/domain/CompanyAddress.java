@@ -1,5 +1,7 @@
 package br.com.core.base.api.modules.setting.company.domain;
 
+import static br.com.core.base.api.common.multitenancy.TenantFilterConstants.*;
+
 import br.com.core.base.api.common.domain.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -7,8 +9,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.Filter;
-
-import static br.com.core.base.api.common.multitenancy.TenantFilterConstants.*;
 
 @Entity
 @Table(name = "company_addresses")

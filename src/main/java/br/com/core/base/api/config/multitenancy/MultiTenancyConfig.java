@@ -9,16 +9,16 @@ import org.springframework.orm.jpa.AbstractEntityManagerFactoryBean;
 @Configuration(proxyBeanMethods = false)
 public class MultiTenancyConfig {
 
-  @Bean
-  public static BeanPostProcessor tenantFilterEntityManagerInitializer() {
-    return new BeanPostProcessor() {
-      @Override
-      public Object postProcessBeforeInitialization(Object bean, String beanName) {
-        if (bean instanceof AbstractEntityManagerFactoryBean entityManagerFactoryBean) {
-          entityManagerFactoryBean.setEntityManagerInitializer(new TenantFilterEnabler());
-        }
-        return bean;
-      }
-    };
-  }
+    @Bean
+    public static BeanPostProcessor tenantFilterEntityManagerInitializer() {
+        return new BeanPostProcessor() {
+            @Override
+            public Object postProcessBeforeInitialization(Object bean, String beanName) {
+                if (bean instanceof AbstractEntityManagerFactoryBean entityManagerFactoryBean) {
+                    entityManagerFactoryBean.setEntityManagerInitializer(new TenantFilterEnabler());
+                }
+                return bean;
+            }
+        };
+    }
 }

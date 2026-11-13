@@ -1,5 +1,7 @@
 package br.com.core.base.api.config.security;
 
+import static br.com.core.base.api.common.constant.SecurityConstants.*;
+
 import br.com.core.base.api.common.multitenancy.TenantDirectory;
 import br.com.core.base.api.common.multitenancy.TenantInterceptorFilter;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -16,8 +18,6 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.ExceptionTranslationFilter;
 import org.springframework.web.servlet.HandlerExceptionResolver;
-
-import static br.com.core.base.api.common.constant.SecurityConstants.*;
 
 @Configuration
 @EnableWebSecurity
@@ -43,12 +43,15 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .headers(
                         headers ->
-                                headers
-                                        .contentSecurityPolicy(
+                                headers.contentSecurityPolicy(
                                                 csp -> csp.policyDirectives(CSP_POLICY_DIRECTIVES))
                                         .frameOptions(HeadersConfigurer.FrameOptionsConfig::deny)
                                         .httpStrictTransportSecurity(
-                                                hsts -> hsts.includeSubDomains(HSTS_INCLUDE_SUBDOMAINS).maxAgeInSeconds(HSTS_MAX_AGE_SECONDS)))
+                                                hsts ->
+                                                        hsts.includeSubDomains(
+                                                                        HSTS_INCLUDE_SUBDOMAINS)
+                                                                .maxAgeInSeconds(
+                                                                        HSTS_MAX_AGE_SECONDS)))
                 .oauth2ResourceServer(
                         oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(converter)))
                 .addFilterAfter(

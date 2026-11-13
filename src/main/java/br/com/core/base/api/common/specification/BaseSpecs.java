@@ -13,18 +13,16 @@ import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.metamodel.SingularAttribute;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-
 public abstract class BaseSpecs {
 
-    protected BaseSpecs() {
-    }
+    protected BaseSpecs() {}
 
     @FunctionalInterface
     public interface PredicateConsumer<T> {
@@ -42,10 +40,14 @@ public abstract class BaseSpecs {
             this.cb = cb;
         }
 
-        public SpecBuilder<T> likeIgnoreCase(SingularAttribute<? super T, String> attribute, String value) {
+        public SpecBuilder<T> likeIgnoreCase(
+                SingularAttribute<? super T, String> attribute, String value) {
             if (StringUtils.hasText(value)) {
-                predicates.add(cb.like(cb.lower(root.get(attribute)), SpecUtils.containsIgnoreCase(value),
-                        SpecUtils.LIKE_ESCAPE_CHAR));
+                predicates.add(
+                        cb.like(
+                                cb.lower(root.get(attribute)),
+                                SpecUtils.containsIgnoreCase(value),
+                                SpecUtils.LIKE_ESCAPE_CHAR));
             }
             return this;
         }
@@ -67,7 +69,8 @@ public abstract class BaseSpecs {
             return this;
         }
 
-        public <V> SpecBuilder<T> in(SingularAttribute<? super T, V> attribute, Collection<V> values) {
+        public <V> SpecBuilder<T> in(
+                SingularAttribute<? super T, V> attribute, Collection<V> values) {
             if (!CollectionUtils.isEmpty(values)) {
                 predicates.add(root.get(attribute).in(values));
             }
@@ -119,8 +122,8 @@ public abstract class BaseSpecs {
         };
     }
 
-    protected static <T extends BaseCreateAuditEntity, F extends BaseCreateAuditFilter> Specification<T> buildCreateAuditSpec(
-            F filter, PredicateConsumer<T> customPredicates) {
+    protected static <T extends BaseCreateAuditEntity, F extends BaseCreateAuditFilter>
+            Specification<T> buildCreateAuditSpec(F filter, PredicateConsumer<T> customPredicates) {
         return (root, query, cb) -> {
             SpecBuilder<T> builder = new SpecBuilder<>(root, cb);
             if (filter != null) {
@@ -131,8 +134,8 @@ public abstract class BaseSpecs {
         };
     }
 
-    protected static <T extends BaseFullAuditEntity, F extends BaseFullAuditFilter> Specification<T> buildFullAuditSpec(
-            F filter, PredicateConsumer<T> customPredicates) {
+    protected static <T extends BaseFullAuditEntity, F extends BaseFullAuditFilter>
+            Specification<T> buildFullAuditSpec(F filter, PredicateConsumer<T> customPredicates) {
         return (root, query, cb) -> {
             SpecBuilder<T> builder = new SpecBuilder<>(root, cb);
             if (filter != null) {

@@ -1,8 +1,10 @@
 package br.com.core.base.api.modules.setting.company.service;
 
+import static br.com.core.base.api.common.constant.MessageConstants.*;
+import static java.util.function.Predicate.not;
+
 import br.com.core.base.api.common.exception.BadRequestException;
 import br.com.core.base.api.common.exception.ResourceAlreadyExistsException;
-import br.com.core.base.api.common.exception.ResourceNotFoundException;
 import br.com.core.base.api.common.exception.TenantAccessDeniedException;
 import br.com.core.base.api.common.multitenancy.TenantCacheKeys;
 import br.com.core.base.api.common.multitenancy.TenantContext;
@@ -20,21 +22,18 @@ import br.com.core.base.api.modules.setting.company.mapper.CompanyMapper;
 import br.com.core.base.api.modules.setting.company.repository.CompanyAddressRepository;
 import br.com.core.base.api.modules.setting.company.repository.CompanyRepository;
 import br.com.core.base.api.modules.setting.company.specification.CompanySpecs;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Objects;
-import java.util.Optional;
-import java.util.UUID;
-
-import static br.com.core.base.api.common.constant.MessageConstants.*;
-import static java.util.function.Predicate.not;
-
 @Service
-public class CompanyService extends
-        BaseService<Company, CompanyRequest, CompanySearchFilter, CompanyResponse, CompanyRepository> {
+public class CompanyService
+        extends BaseService<
+                Company, CompanyRequest, CompanySearchFilter, CompanyResponse, CompanyRepository> {
 
     private final CompanyAddressRepository addressRepository;
     private final CompanyMapper companyMapper;
@@ -46,7 +45,8 @@ public class CompanyService extends
     public CompanyService(
             CompanyRepository repository,
             CompanyMapper mapper,
-            CompanyAddressRepository addressRepository, CompanyAddressMapper addressMapper,
+            CompanyAddressRepository addressRepository,
+            CompanyAddressMapper addressMapper,
             CompanyHierarchyService hierarchyService,
             CacheManager cacheManager,
             TenantCacheKeys tenantCacheKeys) {
@@ -131,7 +131,8 @@ public class CompanyService extends
         Company updatedCompany = repository.save(company);
         CompanyAddress updatedAddress = updateCompanyAddress(updatedCompany, request.address());
 
-        CompanyResponse response = companyMapper.toResponseWithAddress(updatedCompany, updatedAddress);
+        CompanyResponse response =
+                companyMapper.toResponseWithAddress(updatedCompany, updatedAddress);
         afterUpdate(updatedCompany, response);
         return response;
     }
@@ -144,22 +145,36 @@ public class CompanyService extends
 
     private CompanyAddress updateCompanyAddress(Company company, CompanyAddressRequest request) {
         return Optional.ofNullable(request)
-                .flatMap(req -> addressRepository.findByCompanyId(company.getId())
-                        .map(existing -> {
-                            addressMapper.updateEntity(req, existing);
-                            return addressRepository.save(existing);
-                        }))
+                .flatMap(
+                        req ->
+                                addressRepository
+                                        .findByCompanyId(company.getId())
+                                        .map(
+                                                existing -> {
+                                                    addressMapper.updateEntity(req, existing);
+                                                    return addressRepository.save(existing);
+                                                }))
                 .orElse(null);
     }
 
     private void evictCompanyCaches(Company company) {
-        Long parentId = Optional.ofNullable(company.getParent()).map(Company::getId)
-                .or(() -> Optional.ofNullable(company.getParentId())).orElse(null);
+        Long parentId =
+                Optional.ofNullable(company.getParent())
+                        .map(Company::getId)
+                        .or(() -> Optional.ofNullable(company.getParentId()))
+                        .orElse(null);
 
         hierarchyService.evictHierarchyCaches(parentId, company.getId());
 
-        Optional.ofNullable(cacheManager.getCache(CacheConstants.COMPANIES)).ifPresent(cache -> tenantCacheKeys
-                .visibleTo(company.getId(), Optional.ofNullable(parentId), company.getPublicId()).forEach(cache::evict));
+        Optional.ofNullable(cacheManager.getCache(CacheConstants.COMPANIES))
+                .ifPresent(
+                        cache ->
+                                tenantCacheKeys
+                                        .visibleTo(
+                                                company.getId(),
+                                                Optional.ofNullable(parentId),
+                                                company.getPublicId())
+                                        .forEach(cache::evict));
     }
 
     private Optional<Company> resolveParent(Optional<UUID> requestedParentId) {
@@ -167,13 +182,16 @@ public class CompanyService extends
     }
 
     private Company requireTopLevelCompany(UUID parentPublicId) {
-        return repository.findByPublicId(parentPublicId).filter(not(Company::isBranch))
+        return repository
+                .findByPublicId(parentPublicId)
+                .filter(not(Company::isBranch))
                 .orElseThrow(() -> new BadRequestException(MSG_COMPANY_INVALID_PARENT));
     }
 
     private void requireUnchangedParent(Company company, Optional<UUID> requestedParentId) {
         Optional<UUID> currentParentPublicId =
-                Optional.ofNullable(company.getParentId()).flatMap(hierarchyService::findPublicIdById);
+                Optional.ofNullable(company.getParentId())
+                        .flatMap(hierarchyService::findPublicIdById);
         if (!Objects.equals(currentParentPublicId, requestedParentId)) {
             throw new BadRequestException(MSG_COMPANY_PARENT_IMMUTABLE);
         }

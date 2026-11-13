@@ -1,5 +1,8 @@
 package br.com.core.base.api.modules.auth.service;
 
+import static br.com.core.base.api.common.constant.MessageConstants.*;
+import static br.com.core.base.api.common.utils.CryptoUtils.hashToken;
+
 import br.com.core.base.api.modules.auth.domain.RefreshToken;
 import br.com.core.base.api.modules.auth.dto.LoginResponse;
 import br.com.core.base.api.modules.auth.dto.LogoutRequest;
@@ -7,6 +10,8 @@ import br.com.core.base.api.modules.auth.dto.RefreshTokenRequest;
 import br.com.core.base.api.modules.auth.factory.LoginResponseFactory;
 import br.com.core.base.api.modules.auth.repository.RefreshTokenRepository;
 import br.com.core.base.api.modules.setting.user.domain.AuthUser;
+import java.time.Instant;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -16,12 +21,6 @@ import org.springframework.security.oauth2.server.authorization.settings.TokenSe
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Instant;
-import java.util.UUID;
-
-import static br.com.core.base.api.common.constant.MessageConstants.*;
-import static br.com.core.base.api.common.utils.CryptoUtils.hashToken;
 
 @Service
 @RequiredArgsConstructor
@@ -42,8 +41,10 @@ public class RefreshTokenService {
     @Transactional
     public LoginResponse refresh(RefreshTokenRequest request) {
         String tokenHash = hashToken(request.refreshToken());
-        RefreshToken refreshToken = refreshTokenRepository.findByToken(tokenHash)
-                .orElseThrow(() -> new BadCredentialsException(MSG_INVALID_REFRESH_TOKEN));
+        RefreshToken refreshToken =
+                refreshTokenRepository
+                        .findByToken(tokenHash)
+                        .orElseThrow(() -> new BadCredentialsException(MSG_INVALID_REFRESH_TOKEN));
 
         validateRefreshToken(refreshToken);
 
@@ -76,8 +77,10 @@ public class RefreshTokenService {
     @Transactional
     public void logout(LogoutRequest request) {
         String tokenHash = hashToken(request.refreshToken());
-        RefreshToken refreshToken = refreshTokenRepository.findByToken(tokenHash)
-                .orElseThrow(() -> new BadCredentialsException(MSG_INVALID_REFRESH_TOKEN));
+        RefreshToken refreshToken =
+                refreshTokenRepository
+                        .findByToken(tokenHash)
+                        .orElseThrow(() -> new BadCredentialsException(MSG_INVALID_REFRESH_TOKEN));
 
         JwtAuthenticationToken authentication =
                 (JwtAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();

@@ -16,31 +16,32 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class AuthService {
-  private final AccessTokenService accessTokenService;
-  private final RefreshTokenService refreshTokenService;
-  private final LoginResponseFactory loginResponseFactory;
-  private final AuthenticationManager authenticationManager;
+    private final AccessTokenService accessTokenService;
+    private final RefreshTokenService refreshTokenService;
+    private final LoginResponseFactory loginResponseFactory;
+    private final AuthenticationManager authenticationManager;
 
-  @Transactional
-  public LoginResponse authenticate(LoginRequest request) {
-    Authentication authentication = authenticateCredentials(request);
-    AuthUser user = extractAuthenticatedUser(authentication);
-    RefreshToken refreshToken = refreshTokenService.createRefreshToken(user);
-    String accessToken = accessTokenService.generateAccessToken(user);
+    @Transactional
+    public LoginResponse authenticate(LoginRequest request) {
+        Authentication authentication = authenticateCredentials(request);
+        AuthUser user = extractAuthenticatedUser(authentication);
+        RefreshToken refreshToken = refreshTokenService.createRefreshToken(user);
+        String accessToken = accessTokenService.generateAccessToken(user);
 
-    return loginResponseFactory.toLoginResponse(accessToken, refreshToken);
-  }
+        return loginResponseFactory.toLoginResponse(accessToken, refreshToken);
+    }
 
-  private Authentication authenticateCredentials(LoginRequest request) {
-    UsernamePasswordAuthenticationToken authToken =
-        UsernamePasswordAuthenticationToken.unauthenticated(request.username(), request.password());
+    private Authentication authenticateCredentials(LoginRequest request) {
+        UsernamePasswordAuthenticationToken authToken =
+                UsernamePasswordAuthenticationToken.unauthenticated(
+                        request.username(), request.password());
 
-    return authenticationManager.authenticate(authToken);
-  }
+        return authenticationManager.authenticate(authToken);
+    }
 
-  private AuthUser extractAuthenticatedUser(Authentication authentication) {
-    AuthenticatedUser authenticatedUser = (AuthenticatedUser) authentication.getPrincipal();
+    private AuthUser extractAuthenticatedUser(Authentication authentication) {
+        AuthenticatedUser authenticatedUser = (AuthenticatedUser) authentication.getPrincipal();
 
-    return authenticatedUser.getUser();
-  }
+        return authenticatedUser.getUser();
+    }
 }

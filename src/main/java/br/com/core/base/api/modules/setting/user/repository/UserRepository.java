@@ -2,6 +2,9 @@ package br.com.core.base.api.modules.setting.user.repository;
 
 import br.com.core.base.api.common.repository.BaseRepository;
 import br.com.core.base.api.modules.setting.user.domain.User;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -10,10 +13,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.lang.NonNull;
 import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
 
 @Repository
 public interface UserRepository extends BaseRepository<User, Long> {

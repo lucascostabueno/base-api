@@ -1,14 +1,13 @@
 package br.com.core.base.api.common.multitenancy;
 
-import br.com.core.base.api.common.exception.TenantAccessDeniedException;
+import static br.com.core.base.api.common.constant.MessageConstants.*;
 
+import br.com.core.base.api.common.exception.TenantAccessDeniedException;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
-import static br.com.core.base.api.common.constant.MessageConstants.*;
 
 public sealed interface TenantScope
         permits TenantScope.Global, TenantScope.Matrix, TenantScope.Branch {
@@ -44,9 +43,12 @@ public sealed interface TenantScope
 
         return switch (userType.getAccessLevel()) {
             case ROOT -> new Global(tenantId, tenantId);
-            case MATRIX -> parentTenantId.isEmpty() ? new Matrix(tenantId) : rejectInconsistentScope();
-            case BRANCH -> parentTenantId.<TenantScope>map(parentId -> new Branch(tenantId, parentId))
-                    .orElseGet(TenantScope::rejectInconsistentScope);
+            case MATRIX ->
+                    parentTenantId.isEmpty() ? new Matrix(tenantId) : rejectInconsistentScope();
+            case BRANCH ->
+                    parentTenantId
+                            .<TenantScope>map(parentId -> new Branch(tenantId, parentId))
+                            .orElseGet(TenantScope::rejectInconsistentScope);
         };
     }
 

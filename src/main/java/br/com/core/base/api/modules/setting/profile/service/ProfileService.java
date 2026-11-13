@@ -1,5 +1,9 @@
 package br.com.core.base.api.modules.setting.profile.service;
 
+import static br.com.core.base.api.common.constant.MessageConstants.MSG_PROFILE_NAME_ALREADY_EXISTS;
+import static br.com.core.base.api.common.constant.MessageConstants.MSG_PROFILE_NOT_FOUND;
+import static java.util.function.Predicate.not;
+
 import br.com.core.base.api.common.exception.ResourceAlreadyExistsException;
 import br.com.core.base.api.common.exception.ResourceNotFoundException;
 import br.com.core.base.api.common.multitenancy.TenantCacheKeys;
@@ -14,22 +18,17 @@ import br.com.core.base.api.modules.setting.profile.dto.ProfileSearchFilter;
 import br.com.core.base.api.modules.setting.profile.mapper.ProfileMapper;
 import br.com.core.base.api.modules.setting.profile.repository.ProfileRepository;
 import br.com.core.base.api.modules.setting.profile.specification.ProfileSpecs;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
-
-import static br.com.core.base.api.common.constant.MessageConstants.MSG_PROFILE_NAME_ALREADY_EXISTS;
-import static br.com.core.base.api.common.constant.MessageConstants.MSG_PROFILE_NOT_FOUND;
-import static java.util.function.Predicate.not;
-
 @Service
 public class ProfileService
         extends BaseService<
-        Profile, ProfileRequest, ProfileSearchFilter, ProfileResponse, ProfileRepository> {
+                Profile, ProfileRequest, ProfileSearchFilter, ProfileResponse, ProfileRepository> {
 
     private final PermissionService permissionService;
     private final CacheManager cacheManager;
@@ -106,15 +105,24 @@ public class ProfileService
     private void evictCaches(Profile profile) {
         permissionService.evictPermissionsCache(profile.getId());
 
-        Optional.ofNullable(cacheManager.getCache(CacheConstants.PROFILES)).ifPresent(cache -> tenantCacheKeys
-                .visibleTo(profile.getTenantId(), companyHierarchyService.findParentId(profile.getTenantId()),
-                        profile.getPublicId()).forEach(cache::evict));
+        Optional.ofNullable(cacheManager.getCache(CacheConstants.PROFILES))
+                .ifPresent(
+                        cache ->
+                                tenantCacheKeys
+                                        .visibleTo(
+                                                profile.getTenantId(),
+                                                companyHierarchyService.findParentId(
+                                                        profile.getTenantId()),
+                                                profile.getPublicId())
+                                        .forEach(cache::evict));
     }
 
     private void assignPermissions(Profile entity, Set<Long> permissionIds) {
         entity.getPermissions().clear();
 
-        Optional.ofNullable(permissionIds).filter(not(Set::isEmpty)).map(permissionService::findAllByIds)
+        Optional.ofNullable(permissionIds)
+                .filter(not(Set::isEmpty))
+                .map(permissionService::findAllByIds)
                 .ifPresent(entity.getPermissions()::addAll);
     }
 }

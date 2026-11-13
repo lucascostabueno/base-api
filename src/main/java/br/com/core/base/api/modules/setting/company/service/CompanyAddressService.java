@@ -11,8 +11,13 @@ import br.com.core.base.api.modules.setting.company.specification.CompanyAddress
 import org.springframework.stereotype.Service;
 
 @Service
-public class CompanyAddressService extends
-        BaseReadService<CompanyAddress, CompanyAddressRequest, CompanyAddressSearchFilter, CompanyAddressResponse, CompanyAddressRepository> {
+public class CompanyAddressService
+        extends BaseReadService<
+                CompanyAddress,
+                CompanyAddressRequest,
+                CompanyAddressSearchFilter,
+                CompanyAddressResponse,
+                CompanyAddressRepository> {
 
     public CompanyAddressService(CompanyAddressRepository repository, CompanyAddressMapper mapper) {
         super(repository, mapper, CompanyAddressSpecs::byFilter);

@@ -1,9 +1,9 @@
 package br.com.core.base.api.common.multitenancy;
 
+import static br.com.core.base.api.common.constant.MessageConstants.MSG_TENANT_ID_REQUIRED;
+
 import java.util.Objects;
 import java.util.Optional;
-
-import static br.com.core.base.api.common.constant.MessageConstants.MSG_TENANT_ID_REQUIRED;
 
 public record TenantNode(Long id, Optional<Long> parentId) {
     public TenantNode {

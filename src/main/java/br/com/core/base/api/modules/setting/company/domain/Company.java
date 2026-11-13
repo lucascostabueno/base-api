@@ -1,11 +1,11 @@
 package br.com.core.base.api.modules.setting.company.domain;
 
+import static br.com.core.base.api.common.multitenancy.TenantFilterConstants.*;
+
 import br.com.core.base.api.common.domain.BaseFullAuditEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.Filter;
-
-import static br.com.core.base.api.common.multitenancy.TenantFilterConstants.*;
 
 @Entity
 @Getter

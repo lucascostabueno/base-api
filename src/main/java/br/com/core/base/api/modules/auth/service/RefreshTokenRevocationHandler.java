@@ -1,13 +1,13 @@
 package br.com.core.base.api.modules.auth.service;
 
+import static br.com.core.base.api.config.async.AsyncConstants.ASYNC_EXECUTOR_BEAN;
+
 import br.com.core.base.api.modules.auth.repository.RefreshTokenRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-
-import static br.com.core.base.api.config.async.AsyncConstants.ASYNC_EXECUTOR_BEAN;
 
 @Component
 @RequiredArgsConstructor

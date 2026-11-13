@@ -1,9 +1,9 @@
 package br.com.core.base.api.common.constant;
 
+import static br.com.core.base.api.modules.auth.constant.AuthConstants.*;
+
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-
-import static br.com.core.base.api.modules.auth.constant.AuthConstants.*;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SecurityConstants {
@@ -32,11 +32,13 @@ public final class SecurityConstants {
     public static final String ENCODING_ID_ARGON2 = "argon2";
 
     // Endpoints Públicos
-    public static final String[] PUBLIC_AUTH_ENDPOINTS =
-            {AUTH_BASE_PATH + PATH_LOGIN, AUTH_BASE_PATH + PATH_REFRESH};
+    public static final String[] PUBLIC_AUTH_ENDPOINTS = {
+        AUTH_BASE_PATH + PATH_LOGIN, AUTH_BASE_PATH + PATH_REFRESH
+    };
 
-    public static final String[] PUBLIC_SWAGGER_ENDPOINTS =
-            {"/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html"};
+    public static final String[] PUBLIC_SWAGGER_ENDPOINTS = {
+        "/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html"
+    };
 
     // Segurança HTTP / Headers
     public static final String CSP_POLICY_DIRECTIVES = "default-src 'self'; frame-ancestors 'none'";

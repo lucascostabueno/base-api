@@ -8,8 +8,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 @EnableMethodSecurity
 public class BaseApiApplication {
 
-  public static void main(String[] args) {
-    SpringApplication.run(BaseApiApplication.class, args);
-  }
-
+    public static void main(String[] args) {
+        SpringApplication.run(BaseApiApplication.class, args);
+    }
 }

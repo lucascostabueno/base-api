@@ -3,8 +3,6 @@ package br.com.core.base.api.modules.setting.profile.domain;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.util.UUID;
-
 @Entity
 @Getter
 @Setter

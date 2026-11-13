@@ -2,9 +2,8 @@ package br.com.core.base.api.modules.registration.employee.repository;
 
 import br.com.core.base.api.common.repository.BaseRepository;
 import br.com.core.base.api.modules.registration.employee.domain.Employee;
-import org.springframework.stereotype.Repository;
-
 import java.util.UUID;
+import org.springframework.stereotype.Repository;
 
 @Repository
 public interface EmployeeRepository extends BaseRepository<Employee, Long> {

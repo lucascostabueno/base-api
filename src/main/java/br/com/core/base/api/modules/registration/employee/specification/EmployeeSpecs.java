@@ -12,10 +12,11 @@ import org.springframework.data.jpa.domain.Specification;
 public final class EmployeeSpecs extends BaseSpecs {
 
     public static Specification<Employee> byFilter(EmployeeSearchFilter filter) {
-        return buildFullAuditSpec(filter, builder -> builder
-                .equal(Employee_.cpf, filter.cpf())
-                .likeIgnoreCase(Employee_.name, filter.name())
-                .likeIgnoreCase(Employee_.email, filter.email())
-        );
+        return buildFullAuditSpec(
+                filter,
+                builder ->
+                        builder.equal(Employee_.cpf, filter.cpf())
+                                .likeIgnoreCase(Employee_.name, filter.name())
+                                .likeIgnoreCase(Employee_.email, filter.email()));
     }
 }

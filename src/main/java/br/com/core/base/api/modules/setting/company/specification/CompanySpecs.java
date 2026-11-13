@@ -12,11 +12,13 @@ import org.springframework.data.jpa.domain.Specification;
 public final class CompanySpecs extends BaseSpecs {
 
     public static Specification<Company> byFilter(CompanySearchFilter filter) {
-        return buildFullAuditSpec(filter, builder -> builder
-                .likeIgnoreCase(Company_.company, filter.company())
-                .equal(Company_.cnpj, filter.cnpj())
-                .equal(Company_.isActive, filter.isActive())
-                .equalNested(Company_.parent, Company_.publicId, filter.parentId())
-        );
+        return buildFullAuditSpec(
+                filter,
+                builder ->
+                        builder.likeIgnoreCase(Company_.company, filter.company())
+                                .equal(Company_.cnpj, filter.cnpj())
+                                .equal(Company_.isActive, filter.isActive())
+                                .equalNested(
+                                        Company_.parent, Company_.publicId, filter.parentId()));
     }
 }

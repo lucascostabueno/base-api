@@ -1,13 +1,12 @@
 package br.com.core.base.api.modules.auth.domain;
 
 import br.com.core.base.api.modules.setting.user.domain.AuthUser;
+import java.util.Collection;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
-
-import java.util.Collection;
-import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
 public class AuthenticatedUser implements UserDetails {

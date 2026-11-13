@@ -1,5 +1,8 @@
 package br.com.core.base.api.modules.setting.user.service;
 
+import static br.com.core.base.api.common.constant.MessageConstants.MSG_USERNAME_ALREADY_EXISTS;
+import static br.com.core.base.api.common.constant.MessageConstants.MSG_USER_EMPLOYEE_ALREADY_LINKED;
+
 import br.com.core.base.api.common.exception.ResourceAlreadyExistsException;
 import br.com.core.base.api.common.multitenancy.TenantContext;
 import br.com.core.base.api.common.service.BaseService;
@@ -12,14 +15,10 @@ import br.com.core.base.api.modules.setting.user.dto.UserSearchFilter;
 import br.com.core.base.api.modules.setting.user.mapper.UserMapper;
 import br.com.core.base.api.modules.setting.user.repository.UserRepository;
 import br.com.core.base.api.modules.setting.user.specification.UserSpecs;
+import java.util.UUID;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
-
-import java.util.UUID;
-
-import static br.com.core.base.api.common.constant.MessageConstants.MSG_USERNAME_ALREADY_EXISTS;
-import static br.com.core.base.api.common.constant.MessageConstants.MSG_USER_EMPLOYEE_ALREADY_LINKED;
 
 @Service
 public class UserService
@@ -29,8 +28,12 @@ public class UserService
     private final ProfileService profileService;
     private final EmployeeService employeeService;
 
-    public UserService(UserRepository repository, UserMapper mapper, PasswordEncoder passwordEncoder,
-                       ProfileService profileService, EmployeeService employeeService) {
+    public UserService(
+            UserRepository repository,
+            UserMapper mapper,
+            PasswordEncoder passwordEncoder,
+            ProfileService profileService,
+            EmployeeService employeeService) {
         super(repository, mapper, UserSpecs::byFilter);
         this.passwordEncoder = passwordEncoder;
         this.profileService = profileService;
@@ -61,7 +64,10 @@ public class UserService
     protected void beforeCreate(UserRequest request, User entity) {
         entity.setPassword(passwordEncoder.encode(request.password()));
         assignProfileAndEmployee(
-                entity, TenantContext.requireWriteTenantId(), request.profile(), request.employeeId());
+                entity,
+                TenantContext.requireWriteTenantId(),
+                request.profile(),
+                request.employeeId());
     }
 
     @Override
@@ -69,7 +75,8 @@ public class UserService
         if (StringUtils.hasText(request.password())) {
             entity.setPassword(passwordEncoder.encode(request.password()));
         }
-        assignProfileAndEmployee(entity, entity.getTenantId(), request.profile(), request.employeeId());
+        assignProfileAndEmployee(
+                entity, entity.getTenantId(), request.profile(), request.employeeId());
     }
 
     private void assignProfileAndEmployee(

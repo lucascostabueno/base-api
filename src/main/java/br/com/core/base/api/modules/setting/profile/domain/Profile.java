@@ -2,11 +2,10 @@ package br.com.core.base.api.modules.setting.profile.domain;
 
 import br.com.core.base.api.common.domain.BaseTenantFullAuditEntity;
 import jakarta.persistence.*;
-import lombok.*;
-
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
+import lombok.*;
 
 @Entity
 @Getter
@@ -34,6 +33,7 @@ public class Profile extends BaseTenantFullAuditEntity {
     private Set<Permission> permissions;
 
     public Set<Permission> getPermissions() {
-        return Optional.ofNullable(this.permissions).orElseGet(() -> this.permissions = new HashSet<>());
+        return Optional.ofNullable(this.permissions)
+                .orElseGet(() -> this.permissions = new HashSet<>());
     }
 }

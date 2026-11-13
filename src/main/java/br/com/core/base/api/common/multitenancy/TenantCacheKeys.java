@@ -1,12 +1,11 @@
 package br.com.core.base.api.common.multitenancy;
 
-import org.springframework.stereotype.Component;
+import static br.com.core.base.api.config.cache.CacheConstants.TENANT_CACHE_KEYS_BEAN;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
-
-import static br.com.core.base.api.config.cache.CacheConstants.TENANT_CACHE_KEYS_BEAN;
+import org.springframework.stereotype.Component;
 
 @Component(TENANT_CACHE_KEYS_BEAN)
 public class TenantCacheKeys {
@@ -18,15 +17,16 @@ public class TenantCacheKeys {
         return key(scopeKey(TenantContext.require()), id);
     }
 
-    public List<String> visibleTo(Long ownerTenantId, Optional<Long> ownerParentTenantId, Object id) {
-        return Stream
-                .concat(Stream.of(GLOBAL_SCOPE_KEY, ownerTenantId.toString()),
+    public List<String> visibleTo(
+            Long ownerTenantId, Optional<Long> ownerParentTenantId, Object id) {
+        return Stream.concat(
+                        Stream.of(GLOBAL_SCOPE_KEY, ownerTenantId.toString()),
                         ownerParentTenantId.map(Object::toString).stream())
-                .map(scopeKey -> key(scopeKey, id)).toList();
+                .map(scopeKey -> key(scopeKey, id))
+                .toList();
     }
 
-    private static String scopeKey(
-            TenantScope scope) {
+    private static String scopeKey(TenantScope scope) {
         return switch (scope) {
             case TenantScope.Global _ -> GLOBAL_SCOPE_KEY;
             case TenantScope.Matrix matrix -> matrix.tenantId().toString();

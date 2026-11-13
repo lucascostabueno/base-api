@@ -30,5 +30,6 @@ public final class AuthConstants {
 
     // Configurações de Criptografia / Hash de Token
     public static final String HASH_ALGORITHM = "SHA-256";
-    public static final String MSG_HASH_ALGORITHM_NOT_FOUND = "Algoritmo " + HASH_ALGORITHM + " não está disponível";
+    public static final String MSG_HASH_ALGORITHM_NOT_FOUND =
+            "Algoritmo " + HASH_ALGORITHM + " não está disponível";
 }

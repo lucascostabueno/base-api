@@ -10,17 +10,17 @@ import br.com.core.base.api.modules.setting.profile.dto.ProfileSearchFilter;
 import br.com.core.base.api.modules.setting.profile.repository.ProfileRepository;
 import br.com.core.base.api.modules.setting.profile.service.ProfileService;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import java.util.UUID;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping(PROFILE_BASE_PATH)
 @Tag(name = SWAGGER_TAG_NAME, description = SWAGGER_TAG_DESCRIPTION)
-public class ProfileController extends
-    BaseController<Profile, ProfileRequest, ProfileSearchFilter, ProfileResponse, ProfileRepository> {
+public class ProfileController
+        extends BaseController<
+                Profile, ProfileRequest, ProfileSearchFilter, ProfileResponse, ProfileRepository> {
 
-  public ProfileController(ProfileService service) {
-    super(service, RESOURCE_NAME);
-  }
+    public ProfileController(ProfileService service) {
+        super(service, RESOURCE_NAME);
+    }
 }

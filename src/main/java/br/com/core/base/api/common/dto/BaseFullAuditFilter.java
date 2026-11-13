@@ -4,5 +4,6 @@ import java.time.LocalDateTime;
 
 public interface BaseFullAuditFilter extends BaseCreateAuditFilter {
     LocalDateTime updatedAtFrom();
+
     LocalDateTime updatedAtTo();
 }

@@ -10,17 +10,21 @@ import br.com.core.base.api.modules.setting.company.dto.CompanyAddressSearchFilt
 import br.com.core.base.api.modules.setting.company.repository.CompanyAddressRepository;
 import br.com.core.base.api.modules.setting.company.service.CompanyAddressService;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import java.util.UUID;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping(COMPANY_ADDRESS_BASE_PATH)
 @Tag(name = COMPANY_ADDRESS_TAG_NAME, description = COMPANY_ADDRESS_TAG_DESCRIPTION)
-public class CompanyAddressController extends
-    BaseReadController<CompanyAddress, CompanyAddressRequest, CompanyAddressSearchFilter, CompanyAddressResponse, CompanyAddressRepository> {
+public class CompanyAddressController
+        extends BaseReadController<
+                CompanyAddress,
+                CompanyAddressRequest,
+                CompanyAddressSearchFilter,
+                CompanyAddressResponse,
+                CompanyAddressRepository> {
 
-  public CompanyAddressController(CompanyAddressService service) {
-    super(service, RESOURCE_COMPANY_ADDRESS);
-  }
+    public CompanyAddressController(CompanyAddressService service) {
+        super(service, RESOURCE_COMPANY_ADDRESS);
+    }
 }

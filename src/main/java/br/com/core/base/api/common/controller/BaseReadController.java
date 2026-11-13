@@ -1,8 +1,12 @@
 package br.com.core.base.api.common.controller;
 
+import static br.com.core.base.api.common.constant.SecurityConstants.*;
+
 import br.com.core.base.api.common.dto.IdentifiableDTO;
 import br.com.core.base.api.common.repository.BaseRepository;
 import br.com.core.base.api.common.service.BaseReadService;
+import java.util.List;
+import java.util.UUID;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -11,12 +15,12 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
-import java.util.List;
-import java.util.UUID;
-
-import static br.com.core.base.api.common.constant.SecurityConstants.*;
-
-public abstract class BaseReadController<T, RequestDTO, FilterDTO, ResponseDTO extends IdentifiableDTO, R extends BaseRepository<T, ?>> {
+public abstract class BaseReadController<
+        T,
+        RequestDTO,
+        FilterDTO,
+        ResponseDTO extends IdentifiableDTO,
+        R extends BaseRepository<T, ?>> {
 
     protected final BaseReadService<T, RequestDTO, FilterDTO, ResponseDTO, R> readService;
     private final String resourceName;
@@ -40,8 +44,8 @@ public abstract class BaseReadController<T, RequestDTO, FilterDTO, ResponseDTO e
 
     @GetMapping
     @PreAuthorize("hasAuthority(this.getAuthorityView())")
-    public ResponseEntity<Page<ResponseDTO>> searchPaged(@ParameterObject FilterDTO filter,
-                                                         @ParameterObject Pageable pageable) {
+    public ResponseEntity<Page<ResponseDTO>> searchPaged(
+            @ParameterObject FilterDTO filter, @ParameterObject Pageable pageable) {
         return ResponseEntity.ok(readService.searchPaged(filter, pageable));
     }
 

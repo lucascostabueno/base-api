@@ -22,7 +22,8 @@ public final class MessageConstants {
     public static final String LOG_CACHE_GET_ERROR =
             "Falha ao recuperar a chave '{}' do cache '{}'. Redirecionando para o banco de dados.";
     public static final String LOG_CACHE_PUT_ERROR = "Falha ao salvar a chave '{}' no cache '{}'.";
-    public static final String LOG_CACHE_EVICT_ERROR = "Falha ao remover a chave '{}' do cache '{}'.";
+    public static final String LOG_CACHE_EVICT_ERROR =
+            "Falha ao remover a chave '{}' do cache '{}'.";
     public static final String LOG_CACHE_CLEAR_ERROR = "Falha ao limpar o cache '{}'.";
 
     // OpenAPI / Swagger
@@ -74,7 +75,8 @@ public final class MessageConstants {
     public static final String MSG_TENANT_CONTEXT_REQUIRED =
             "Contexto de empresa não identificado para a operação solicitada.";
     public static final String MSG_TENANT_SCOPE_INCONSISTENT =
-            "O tipo de usuário é incompatível com a posição da empresa na hierarquia organizacional.";
+            "O tipo de usuário é incompatível com a posição da empresa na hierarquia"
+                    + " organizacional.";
     public static final String MSG_TENANT_CLAIMS_INVALID =
             "Token de acesso sem informações válidas de empresa. Faça login novamente.";
     public static final String MSG_TENANT_ACTING_FORBIDDEN =
@@ -82,7 +84,8 @@ public final class MessageConstants {
     public static final String MSG_TENANT_HEADER_INVALID =
             "O identificador de empresa informado no cabeçalho X-Tenant-ID é inválido.";
     public static final String MSG_TENANT_ACTING_NOT_FOUND =
-            "A empresa informada no cabeçalho X-Tenant-ID não foi encontrada no seu escopo de acesso.";
+            "A empresa informada no cabeçalho X-Tenant-ID não foi encontrada no seu escopo de"
+                    + " acesso.";
     public static final String MSG_USER_TYPE_NOT_ALLOWED =
             "Você não tem permissão para atribuir este tipo de usuário nesta empresa.";
     public static final String MSG_GLOBAL_USER_PROTECTED =

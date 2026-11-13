@@ -1,5 +1,10 @@
 package br.com.core.base.api.config.cache;
 
+import static br.com.core.base.api.common.constant.MessageConstants.*;
+import static br.com.core.base.api.config.cache.CacheConstants.*;
+
+import java.time.Duration;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.Cache;
@@ -15,12 +20,6 @@ import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.serializer.RedisSerializationContext.SerializationPair;
 import org.springframework.data.redis.serializer.RedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
-
-import java.time.Duration;
-import java.util.Map;
-
-import static br.com.core.base.api.common.constant.MessageConstants.*;
-import static br.com.core.base.api.config.cache.CacheConstants.*;
 
 @Slf4j
 @Configuration
@@ -49,16 +48,18 @@ public class CacheConfig implements CachingConfigurer {
 
     @Bean
     public RedisCacheManager cacheManager(RedisConnectionFactory connectionFactory) {
-        RedisCacheConfiguration defaultConfig = buildCacheConfig(Duration.ofMinutes(defaultTtlMinutes));
+        RedisCacheConfiguration defaultConfig =
+                buildCacheConfig(Duration.ofMinutes(defaultTtlMinutes));
 
-        Map<String, RedisCacheConfiguration> customConfigs = Map.of(
-                PERMISSIONS_BY_PROFILE, buildCacheConfig(Duration.ofMinutes(permissionsTtlMinutes)),
-                TENANT_BRANCHES, buildCacheConfig(Duration.ofMinutes(tenantTtlMinutes)),
-                TENANT_NODES, buildCacheConfig(Duration.ofMinutes(tenantTtlMinutes)),
-                TENANT_ACCESS_LEVEL, buildCacheConfig(Duration.ofMinutes(tenantTtlMinutes)),
-                PROFILES, buildCacheConfig(Duration.ofMinutes(profilesTtlMinutes)),
-                COMPANIES, buildCacheConfig(Duration.ofMinutes(companiesTtlMinutes))
-        );
+        Map<String, RedisCacheConfiguration> customConfigs =
+                Map.of(
+                        PERMISSIONS_BY_PROFILE,
+                                buildCacheConfig(Duration.ofMinutes(permissionsTtlMinutes)),
+                        TENANT_BRANCHES, buildCacheConfig(Duration.ofMinutes(tenantTtlMinutes)),
+                        TENANT_NODES, buildCacheConfig(Duration.ofMinutes(tenantTtlMinutes)),
+                        TENANT_ACCESS_LEVEL, buildCacheConfig(Duration.ofMinutes(tenantTtlMinutes)),
+                        PROFILES, buildCacheConfig(Duration.ofMinutes(profilesTtlMinutes)),
+                        COMPANIES, buildCacheConfig(Duration.ofMinutes(companiesTtlMinutes)));
 
         return RedisCacheManager.builder(connectionFactory)
                 .cacheDefaults(defaultConfig)
@@ -72,7 +73,8 @@ public class CacheConfig implements CachingConfigurer {
                 .entryTtl(ttl)
                 .disableCachingNullValues()
                 .computePrefixWith(
-                        cacheName -> keyPrefix + REDIS_KEY_SEPARATOR + cacheName + REDIS_KEY_SEPARATOR)
+                        cacheName ->
+                                keyPrefix + REDIS_KEY_SEPARATOR + cacheName + REDIS_KEY_SEPARATOR)
                 .serializeKeysWith(SerializationPair.fromSerializer(new StringRedisSerializer()))
                 .serializeValuesWith(SerializationPair.fromSerializer(RedisSerializer.json()));
     }

@@ -1,10 +1,9 @@
 package br.com.core.base.api.common.logging;
 
+import java.util.Map;
 import org.slf4j.MDC;
 import org.springframework.core.task.TaskDecorator;
 import org.springframework.lang.NonNull;
-
-import java.util.Map;
 
 public final class MdcTaskDecorator implements TaskDecorator {
 

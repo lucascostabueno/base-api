@@ -1,21 +1,21 @@
 package br.com.core.base.api.common.service;
 
+import static br.com.core.base.api.common.constant.MessageConstants.MSG_RESOURCE_NOT_FOUND;
+
 import br.com.core.base.api.common.exception.ResourceNotFoundException;
 import br.com.core.base.api.common.mapper.BaseMapper;
 import br.com.core.base.api.common.repository.BaseRepository;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.function.Function;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
-import java.util.function.Function;
-
-import static br.com.core.base.api.common.constant.MessageConstants.MSG_RESOURCE_NOT_FOUND;
-
-public abstract class BaseReadService<T, RequestDTO, FilterDTO, ResponseDTO, R extends BaseRepository<T, ?>> {
+public abstract class BaseReadService<
+        T, RequestDTO, FilterDTO, ResponseDTO, R extends BaseRepository<T, ?>> {
 
     protected final R repository;
     protected final BaseMapper<T, RequestDTO, ResponseDTO> mapper;
@@ -31,7 +31,8 @@ public abstract class BaseReadService<T, RequestDTO, FilterDTO, ResponseDTO, R e
     }
 
     public T findEntityById(UUID id) {
-        return repository.findByPublicId(id)
+        return repository
+                .findByPublicId(id)
                 .orElseThrow(() -> new ResourceNotFoundException(MSG_RESOURCE_NOT_FOUND));
     }
 
